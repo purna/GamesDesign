@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kanban Board</title>
+<style>
+:root{--bg:#0B0F1A;--card:#151B2E;--bd:#2c3552;--cy:#00E5FF;--pk:#FF2E88;--li:#B6FF3B;--am:#FFC83D;--mu:#9AA4BF;--tx:#DDE3F2;--hd:#fff;color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme=day]{--bg:#f8fafc;--card:#fff;--bd:#94a3b8;--cy:#0e7490;--pk:#be185d;--li:#4d7c0f;--am:#b45309;--mu:#475569;--tx:#0f172a;--hd:#0f172a;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:1rem/1.45 Calibri,Arial,sans-serif}
+p,h1,h2,h3,div,label,button,li{overflow-wrap:anywhere}
+:focus-visible{outline:3px solid var(--am)!important;outline-offset:2px}
+.skip{position:absolute;left:-999px;top:0;background:var(--cy);color:var(--bg);padding:10px 16px;z-index:9}.skip:focus{left:8px;top:8px}
+header,main{max-width:1200px;margin:0 auto;padding:12px 14px}
+h1{font:700 1.6rem "Trebuchet MS",Arial,sans-serif;color:var(--hd);margin:4px 0}
+.sub{color:var(--mu);margin:0 0 8px}
+button{font:700 .9375rem "Trebuchet MS",Arial,sans-serif;border:0;border-radius:6px;padding:8px 14px;min-height:2.75rem;cursor:pointer;background:var(--cy);color:var(--bg)}
+button.alt{background:transparent;color:var(--cy);border:1.5px solid var(--cy)}
+button.dng{background:transparent;color:var(--pk);border:1.5px solid var(--pk)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.bar,.add{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin:10px 0}
+label{display:block;font-weight:700;font-size:.875rem;color:var(--hd)}
+input,select{font:inherit;color:var(--tx);background:var(--bg);border:1.5px solid var(--bd);border-radius:6px;padding:8px;min-height:2.75rem;width:100%}
+.add>div{flex:1 1 160px}.add .grow{flex:3 1 240px}
+#live{position:absolute;left:-999px}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:8px}
+.col{background:var(--card);border:1.5px solid var(--bd);border-top:5px solid var(--cy);border-radius:10px;padding:10px;min-height:9rem}
+.col.over{outline:3px dashed var(--am)}
+.col.full{border-top-color:var(--pk)}
+.col h2{font:700 1.05rem "Trebuchet MS",Arial,sans-serif;color:var(--hd);margin:0 0 6px;display:flex;justify-content:space-between;gap:6px}
+.cnt{color:var(--mu);font-weight:400}.warn{color:var(--pk);font-weight:700;font-size:.875rem;margin:0 0 6px}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.k{background:var(--bg);border:1.5px solid var(--bd);border-left:5px solid var(--mu);border-radius:8px;padding:8px;cursor:grab}
+.k.S{border-left-color:var(--li)}.k.M{border-left-color:var(--am)}.k.L{border-left-color:var(--pk)}
+.k b{display:block;color:var(--hd)}.k small{color:var(--mu)}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.acts button{padding:4px 10px;min-height:2.75rem}
+@media (prefers-reduced-motion:no-preference){button{transition:filter .15s}button:hover:not(:disabled){filter:brightness(1.12)}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to board</a>
+<header>
+  <h1>Kanban Board</h1>
+  <p class="sub">Add cards, then move them with the arrow buttons or by dragging. Doing has a WIP limit. Your board saves on this device.</p>
+  <div class="bar" role="group" aria-label="Board tools">
+    <button type="button" class="alt" id="theme">Switch Day / Night</button>
+    <div><label for="wip">WIP limit for Doing</label><input type="number" id="wip" min="1" max="20" value="3"></div>
+    <button type="button" class="alt" id="demo">Load example sprint</button>
+    <button type="button" class="alt" id="exp">Download backup (.json)</button>
+    <button type="button" class="alt" id="imp">Import backup</button>
+    <button type="button" class="dng" id="clr">Clear board</button>
+    <input type="file" id="file" accept="application/json,.json" hidden>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+  <form class="add" id="addf" aria-label="Add a card">
+    <div class="grow"><label for="ttl">Card title</label><input type="text" id="ttl" maxlength="80" required placeholder="As a player, I want..."></div>
+    <div><label for="size">Size</label><select id="size"><option value="S">Small</option><option value="M" selected>Medium</option><option value="L">Large</option></select></div>
+    <button type="submit">Add to Backlog</button>
+  </form>
+  <div class="board" id="board"></div>
+  <div id="live" role="status" aria-live="polite"></div>
+</main>
+<script>
+const KEY = "agile-kanban-v1";
+const COLS = [{id:"backlog",n:"Backlog"},{id:"todo",n:"To do"},{id:"doing",n:"Doing"},{id:"review",n:"Review"},{id:"done",n:"Done"}];
+const SIZE = {S:"Small",M:"Medium",L:"Large"};
+const $ = id => document.getElementById(id);
+let st = {wip:3, cards:[]};
+const say = m => { const l = $("live"); l.textContent = ""; setTimeout(() => l.textContent = m, 30) };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)) } catch (e) { say("Auto-save is unavailable. Download a backup.") } };
+const clean = o => {
+  if (!o || !Array.isArray(o.cards)) return null;
+  const ids = COLS.map(c => c.id);
+  return {wip: Math.min(20, Math.max(1, +o.wip || 3)), cards: o.cards.slice(0, 200).filter(c => c && typeof c.t === "string" && ids.includes(c.c)).map(c => ({id: String(c.id || Math.random().toString(36).slice(2)), t: c.t.slice(0, 80), s: SIZE[c.s] ? c.s : "M", c: c.c}))};
+};
+try { const s = clean(JSON.parse(localStorage.getItem(KEY) || "null")); if (s) st = s } catch (e) {}
+const el = (tag, props, ...kids) => { const e = document.createElement(tag); Object.assign(e, props || {}); kids.forEach(k => e.append(k)); return e };
+const nameOf = id => COLS.find(c => c.id === id).n;
+
+function move(id, to, silent) {
+  const c = st.cards.find(x => x.id === id); if (!c || c.c === to) return;
+  if (to === "doing" && st.cards.filter(x => x.c === "doing").length >= st.wip) return say("Doing is full (" + st.wip + "). Finish a card before starting another.");
+  c.c = to; save(); draw(); if (!silent) say("Moved " + c.t + " to " + nameOf(to));
+  const b = document.querySelector('[data-card="' + id + '"] button:not(:disabled)'); if (b) b.focus();
+}
+function draw() {
+  $("wip").value = st.wip;
+  const board = $("board"); board.textContent = "";
+  COLS.forEach((col, ci) => {
+    const list = st.cards.filter(c => c.c === col.id), full = col.id === "doing" && list.length >= st.wip;
+    const sec = el("section", {className: "col" + (full ? " full" : "")});
+    sec.setAttribute("aria-labelledby", "h-" + col.id); sec.dataset.col = col.id;
+    sec.append(el("h2", {id: "h-" + col.id}, col.n, el("span", {className: "cnt", textContent: col.id === "doing" ? list.length + " / " + st.wip : String(list.length)})));
+    if (full) sec.append(el("p", {className: "warn", textContent: "WIP limit reached. Finish something first."}));
+    const ul = el("ul");
+    list.forEach(c => {
+      const li = el("li", {className: "k " + c.s, draggable: true}); li.dataset.card = c.id;
+      li.append(el("b", {textContent: c.t}), el("small", {textContent: SIZE[c.s] + " card"}));
+      const acts = el("div", {className: "acts"});
+      const mk = (txt, label, fn, cls, dis) => { const b = el("button", {type: "button", textContent: txt, className: cls || "alt", disabled: !!dis}); b.setAttribute("aria-label", label + ": " + c.t); b.onclick = fn; return b };
+      acts.append(
+        mk("← Back", "Move back from " + col.n, () => move(c.id, COLS[ci - 1].id), "alt", ci === 0),
+        mk("Next →", "Move on from " + col.n, () => move(c.id, COLS[ci + 1].id), "", ci === COLS.length - 1),
+        mk("Edit", "Rename card", () => { const t = prompt("Card title", c.t); if (t && t.trim()) { c.t = t.trim().slice(0, 80); save(); draw(); say("Card renamed") } }),
+        mk("Delete", "Delete card", () => { if (confirm("Delete this card?")) { st.cards = st.cards.filter(x => x !== c); save(); draw(); say("Card deleted") } }, "dng"));
+      li.append(acts);
+      li.addEventListener("dragstart", e => { e.dataTransfer.setData("text/plain", c.id); e.dataTransfer.effectAllowed = "move" });
+      ul.append(li);
+    });
+    sec.append(ul);
+    sec.addEventListener("dragover", e => { e.preventDefault(); sec.classList.add("over") });
+    sec.addEventListener("dragleave", () => sec.classList.remove("over"));
+    sec.addEventListener("drop", e => { e.preventDefault(); sec.classList.remove("over"); move(e.dataTransfer.getData("text/plain"), col.id) });
+    board.append(sec);
+  });
+}
+$("addf").onsubmit = e => {
+  e.preventDefault(); const t = $("ttl").value.trim(); if (!t) return;
+  st.cards.push({id: Math.random().toString(36).slice(2), t: t.slice(0, 80), s: $("size").value, c: "backlog"});
+  $("ttl").value = ""; save(); draw(); say("Added " + t + " to Backlog"); $("ttl").focus();
+};
+$("wip").onchange = () => { st.wip = Math.min(20, Math.max(1, +$("wip").value || 3)); save(); draw(); say("WIP limit is " + st.wip) };
+$("theme").onclick = () => { const d = document.documentElement.dataset.theme === "day"; document.documentElement.dataset.theme = d ? "night" : "day"; try { localStorage.setItem(KEY + "-theme", d ? "night" : "day") } catch (e) {} };
+try { const t = localStorage.getItem(KEY + "-theme"); if (t) document.documentElement.dataset.theme = t } catch (e) {}
+$("demo").onclick = () => {
+  if (st.cards.length && !confirm("Replace your cards with the example sprint?")) return;
+  const rows = [["Design main menu","M","done"],["Player movement","L","review"],["Pick tournament colours","S","doing"],["Write rules page","M","todo"],["Add sound effects","S","backlog"],["Playtest with another team","L","backlog"]];
+  st.cards = rows.map((r, i) => ({id: "d" + i, t: r[0], s: r[1], c: r[2]})); save(); draw(); say("Example sprint loaded");
+};
+$("exp").onclick = () => { const a = el("a", {href: URL.createObjectURL(new Blob([JSON.stringify(st, null, 2)], {type: "application/json"})), download: "kanban-" + new Date().toISOString().slice(0, 10) + ".json"}); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000) };
+$("imp").onclick = () => $("file").click();
+$("file").onchange = e => {
+  const f = e.target.files[0]; if (!f || f.size > 1e6) return say("That file is too large to be a backup.");
+  const r = new FileReader(); r.onload = () => { try { const s = clean(JSON.parse(r.result)); if (!s) throw 0; if (st.cards.length && !confirm("Replace the board with this backup?")) return; st = s; save(); draw(); say("Backup imported") } catch (x) { say("That does not look like a Kanban backup.") } };
+  r.readAsText(f); e.target.value = "";
+};
+$("clr").onclick = () => { if (st.cards.length && confirm("Clear every card from the board?")) { st.cards = []; save(); draw(); say("Board cleared") } };
+draw();
+</script>
+</body>
+</html>

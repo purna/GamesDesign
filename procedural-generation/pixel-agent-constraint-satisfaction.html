@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pixel Agent — Constraint Satisfaction</title>
+<style>
+:root{
+  --bg:#101311;--panel:#171c19;--panel2:#1d2420;--line:#303a33;
+  --text:#edf2e9;--muted:#9aa79b;--lime:#c5f36a;--cyan:#72d9ce;
+  --orange:#ffad70;--red:#ff7272;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;background-image:linear-gradient(rgba(197,243,106,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(197,243,106,.08) 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(to bottom,black,transparent 80%)}
+header{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,4vw,56px);position:relative;background:#101311dd;backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:12px;font:700 14px var(--mono);letter-spacing:.06em}
+.mark{width:27px;height:27px;border:1px solid var(--lime);display:grid;place-items:center;color:var(--lime);font-size:14px}
+.header-right{font:11px var(--mono);color:var(--muted);letter-spacing:.1em}
+main{max-width:1320px;margin:auto;padding:42px clamp(18px,4vw,56px) 56px;position:relative}
+.eyebrow{font:11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--lime);display:flex;align-items:center;gap:10px}
+.eyebrow:before{content:"";width:22px;height:1px;background:var(--lime)}
+h1{font-size:clamp(32px,5vw,58px);line-height:1.02;letter-spacing:-.045em;margin:16px 0 12px;font-weight:650}
+h1 span{color:var(--lime)}
+.intro{color:var(--muted);max-width:670px;line-height:1.65;font-size:15px;margin:0 0 30px}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:stretch}
+.stage,.side-card{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.stage-top{height:48px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+.stage-label{font:11px var(--mono);letter-spacing:.12em;color:var(--muted)}
+.live{font:10px var(--mono);color:var(--lime);display:flex;gap:7px;align-items:center}
+.live i{width:6px;height:6px;border-radius:50%;background:var(--lime);box-shadow:0 0 10px var(--lime)}
+.canvas-wrap{height:460px;position:relative;background:radial-gradient(ellipse at 50% 52%,#26332a 0%,#18211b 42%,#131915 78%);overflow:hidden}
+canvas{width:100%;height:100%;display:block}
+.overlay{position:absolute;left:16px;top:15px;font:10px var(--mono);color:#9ba99d;line-height:1.8;pointer-events:none}
+.overlay b{color:var(--lime);font-weight:500}
+.legend{position:absolute;right:15px;bottom:14px;display:flex;gap:13px;flex-wrap:wrap;justify-content:flex-end;font:10px var(--mono);color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:6px}.swatch{width:8px;height:8px;border-radius:2px}
+.controls{display:flex;align-items:center;gap:8px;padding:13px 15px;border-top:1px solid var(--line);flex-wrap:wrap}
+button{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:9px 13px;border-radius:5px;font:11px var(--mono);cursor:pointer;transition:.18s}
+button:hover{border-color:var(--lime);color:var(--lime)}
+button.primary{background:var(--lime);border-color:var(--lime);color:#11170e;font-weight:700}
+button.primary:hover{background:#d6ff8b}
+button:disabled{opacity:.35;cursor:not-allowed}
+.speed{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--muted);font:10px var(--mono)}
+input[type=range]{width:86px;accent-color:var(--lime)}
+.side{display:flex;flex-direction:column;gap:14px}
+.side-card{padding:17px}
+.card-kicker{font:10px var(--mono);letter-spacing:.13em;color:var(--muted);text-transform:uppercase;margin-bottom:13px}
+.status{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:600;margin-bottom:7px}
+.status-dot{width:8px;height:8px;border-radius:50%;background:var(--orange)}
+.status-dot.done{background:var(--lime);box-shadow:0 0 9px #c5f36688}
+.status-dot.error{background:var(--red)}
+#statusText{color:var(--muted);font-size:12px;line-height:1.5;min-height:36px}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.metric{background:var(--panel2);padding:11px;border-radius:5px}
+.metric strong{display:block;font:23px var(--mono);color:var(--lime);font-weight:500}
+.metric small{font:9px var(--mono);color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.bar{height:4px;background:#303a33;border-radius:4px;margin-top:13px;overflow:hidden}
+.bar div{height:100%;background:var(--lime);width:0%;transition:width .2s}
+.rule{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid #29312b;font-size:12px;color:#cbd4ca;line-height:1.45}
+.rule:last-child{border:0;padding-bottom:0}
+.rule b{font:10px var(--mono);color:var(--lime);min-width:18px}
+.code{font:10px/1.7 var(--mono);color:#a8b6a8;background:#111713;border:1px solid #29332b;border-radius:5px;padding:10px;margin-top:12px}
+.code em{font-style:normal;color:var(--cyan)}
+.bottom{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;margin-top:14px}
+.explain{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.explain h2{font-size:15px;margin:0 0 8px;letter-spacing:-.02em}
+.explain p{margin:0;color:var(--muted);font-size:12px;line-height:1.65}
+.steps{display:flex;gap:8px;margin-top:14px}
+.step{flex:1;background:var(--panel2);padding:10px;border-radius:5px;border-top:2px solid var(--line)}
+.step.active{border-color:var(--lime)}
+.step b{display:block;font:10px var(--mono);color:var(--lime);margin-bottom:5px}
+.step span{font-size:10px;color:var(--muted);line-height:1.35;display:block}
+footer{margin-top:28px;border-top:1px solid var(--line);padding-top:15px;display:flex;justify-content:space-between;color:#758176;font:10px var(--mono);letter-spacing:.08em}
+@media(max-width:850px){.workspace{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}.side-card:last-child{grid-column:1/-1}.canvas-wrap{height:400px}}
+@media(max-width:560px){main{padding-top:30px}.side,.bottom{grid-template-columns:1fr}.side-card:last-child{grid-column:auto}.canvas-wrap{height:350px}.steps{gap:5px}.step{padding:8px 6px}.step span{font-size:9px}.header-right{display:none}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="mark">P</div> PIXEL AGENT <span style="color:#667267">// LAB</span></div><div class="header-right">GENERATIVE SYSTEMS&nbsp;&nbsp; / &nbsp;&nbsp;DEMO 01</div></header>
+<main>
+  <div class="eyebrow">Procedural generation / 01</div>
+  <h1>Constraints make<br><span>the world.</span></h1>
+  <p class="intro">A small demonstration of constraint satisfaction. Each cube has connection rules. The generator chooses a cell, narrows its possibilities using its neighbours, then propagates those decisions through the grid.</p>
+  <section class="workspace">
+    <div class="stage">
+      <div class="stage-top"><div class="stage-label">01 / LIVE GENERATION · 4 × 4 × 3 VOXEL GRID</div><div class="live"><i></i><span id="liveLabel">RUNNING</span></div></div>
+      <div class="canvas-wrap">
+        <canvas id="world"></canvas>
+        <div class="overlay">SYSTEM: <b>WAVE FUNCTION COLLAPSE</b><br>RULESET: <b>EDGE SOCKET MATCH</b><br>SEED: <b id="seedLabel">PA-042</b></div>
+        <div class="legend"><span><i class="swatch" style="background:#c5f36a"></i>2+ LINKS</span><span><i class="swatch" style="background:#72d9ce"></i>1 LINK</span><span><i class="swatch" style="background:#68776b"></i>NO LINKS</span><span><i class="swatch" style="background:#ffad70"></i>ACTIVE</span></div>
+      </div>
+      <div class="controls">
+        <button class="primary" id="playBtn">Ⅱ &nbsp; PAUSE</button>
+        <button id="stepBtn">STEP →</button>
+        <button id="resetBtn">↻ &nbsp; REGENERATE</button>
+        <div class="speed">SPEED <input id="speed" type="range" min="1" max="10" value="5"><span id="speedVal">5×</span></div>
+      </div>
+    </div>
+    <aside class="side">
+      <div class="side-card">
+        <div class="card-kicker">Generation status</div>
+        <div class="status"><i class="status-dot" id="statusDot"></i><span id="statusTitle">Finding a solution</span></div>
+        <div id="statusText">Selecting the next cell with the fewest remaining possibilities.</div>
+        <div class="metrics">
+          <div class="metric"><strong id="placed">0</strong><small>Cubes placed</small></div>
+          <div class="metric"><strong id="options">64</strong><small>Options remaining</small></div>
+          <div class="metric"><strong id="checks">0</strong><small>Rule checks</small></div>
+          <div class="metric"><strong id="backtracks">0</strong><small>Backtracks</small></div>
+        </div>
+        <div class="bar"><div id="progress"></div></div>
+      </div>
+      <div class="side-card">
+        <div class="card-kicker">The constraint rules</div>
+        <div class="rule"><b>01</b><span>Every cube has six possible sockets: north, east, south, west, up and down.</span></div>
+        <div class="rule"><b>02</b><span>Touching faces must agree: a socket can only meet another socket.</span></div>
+        <div class="rule"><b>03</b><span>Grid edges cannot have connections pointing out into empty space.</span></div>
+        <div class="rule"><b>04</b><span>If a cell has no valid options, the solver backtracks and tries another choice.</span></div>
+        <div class="code">if (A.east === B.west)<br>&nbsp; <em>connection is valid</em><br>else<br>&nbsp; rejectPlacement()</div>
+      </div>
+      <div class="side-card">
+        <div class="card-kicker">Current decision</div>
+        <div id="decision" style="font:12px/1.6 var(--mono);color:var(--lime)">Waiting for first collapse…</div>
+      </div>
+    </aside>
+  </section>
+  <section class="bottom">
+    <div class="explain"><h2>What is constraint satisfaction?</h2><p>A constraint satisfaction problem (CSP) has variables, possible values (domains), and rules that restrict which combinations are allowed. Here, each grid cell is a variable, each cube design is a possible value, and matching sockets are the constraints.</p>
+      <div class="steps"><div class="step active" id="s1"><b>01 / SELECT</b><span>Find the cell with fewest options</span></div><div class="step" id="s2"><b>02 / COLLAPSE</b><span>Choose one valid cube</span></div><div class="step" id="s3"><b>03 / PROPAGATE</b><span>Update neighbour options</span></div></div>
+    </div>
+    <div class="explain"><h2>Why does this matter?</h2><p>The same logic can generate coherent levels, buildings, dungeon layouts, road networks and ecosystems. Instead of placing every object by hand, you define what is allowed to touch—and let the system discover a valid arrangement.</p></div>
+  </section>
+  <footer><span>PIXEL AGENT / INTERACTIVE SYSTEMS</span><span>BUILD WORLDS. TEST RULES. DISCOVER PATTERNS.</span></footer>
+</main>
+<script>
+(() => {
+const canvas=document.getElementById('world'),ctx=canvas.getContext('2d');
+const W=4,H=4,D=3,N=W*H*D;
+const dirs=[ [1,0,0,0,1],[ -1,0,0,1,0],[0,1,0,2,3],[0,-1,0,3,2],[0,0,1,4,5],[0,0,-1,5,4] ];
+// A tile is a six-bit socket mask. The full tile set guarantees a broad set of possible local patterns.
+const tiles=Array.from({length:64},(_,mask)=>mask);
+let cells=[],history=[],placed=0,checks=0,backtracks=0,active=-1,running=true,finished=false,timer=null,speed=5,stepName='select',seed=42;
+const $=id=>document.getElementById(id);
+const idx=(x,y,z)=>x+W*(y+H*z);
+const coords=i=>[i%W,Math.floor(i/W)%H,Math.floor(i/(W*H))];
+function inBounds(x,y,z){return x>=0&&x<W&&y>=0&&y<H&&z>=0&&z<D}
+function bit(mask,d){return (mask>>d)&1}
+function allowedAt(i,mask,grid=cells){
+ const [x,y,z]=coords(i);
+ for(let d=0;d<6;d++){
+  const [dx,dy,dz,opp]=dirs[d],nx=x+dx,ny=y+dy,nz=z+dz;
+  if(!inBounds(nx,ny,nz)){if(bit(mask,d))return false;continue}
+  const ni=idx(nx,ny,nz),other=grid[ni];
+  if(other!==null && bit(mask,d)!==bit(other,opp))return false;
+ }
+ return true;
+}
+function domain(i,grid=cells){return tiles.filter(t=>allowedAt(i,t,grid))}
+function init(){
+ clearInterval(timer);seed=Math.floor(Math.random()*900+100);
+ cells=Array(N).fill(null);history=[];placed=checks=backtracks=0;active=-1;finished=false;running=true;stepName='select';
+ $('seedLabel').textContent='PA-'+seed;$('statusTitle').textContent='Finding a solution';$('statusText').textContent='Selecting the next cell with the fewest remaining possibilities.';$('statusDot').className='status-dot';
+ update();draw();run();
+}
+function chooseCell(){
+ let best=[],min=Infinity;
+ for(let i=0;i<N;i++)if(cells[i]===null){
+  const opts=domain(i);checks+=64;
+  if(opts.length<min){min=opts.length;best=[{i,opts}]}
+  else if(opts.length===min)best.push({i,opts});
+ }
+ if(!best.length)return null;
+ return best[Math.floor(Math.random()*best.length)];
+}
+function propagate(){
+ // Re-evaluate all uncollapsed cells until no domain changes; collapsed neighbours are the constraints.
+ let changed=true,round=0;
+ while(changed&&round++<N){
+  changed=false;
+  for(let i=0;i<N;i++)if(cells[i]===null&&domain(i).length===0)return false;
+ }
+ return true;
+}
+function solveStep(){
+ if(finished)return;
+ const choice=chooseCell();
+ if(!choice){finished=true;running=false;$('statusTitle').textContent='World complete';$('statusText').textContent='Every cell has a valid cube and every touching face satisfies the rules.';$('statusDot').className='status-dot done';stepName='done';update();draw();return}
+ active=choice.i;
+ const opts=choice.opts;
+ if(!opts.length){
+  backtracks++;const prev=history.pop();
+  if(prev){cells[prev.i]=null;placed--;active=prev.i}
+  else {finished=true;running=false}
+  $('statusTitle').textContent='Backtracking';$('statusText').textContent='No valid options remain. Reversing the last decision and trying again.';$('statusDot').className='status-dot error';stepName='select';
+  update();draw();return;
+ }
+ const [x,y,z]=coords(choice.i);
+ // Prefer tiles with a small number of links to create readable, varied structures.
+ const weighted=opts.slice().sort((a,b)=>popcount(a)-popcount(b));
+ const pool=weighted.slice(0,Math.max(1,Math.ceil(weighted.length*.65)));
+ const selected=pool[Math.floor(Math.random()*pool.length)];
+ history.push({i:choice.i,selected,alternatives:opts.filter(v=>v!==selected)});
+ cells[choice.i]=selected;placed++;stepName='propagate';
+ const ok=propagate();
+ $('statusTitle').textContent=ok?'Constraint propagated':'Constraint conflict';
+ $('statusText').textContent=ok?'Neighbouring cells have been checked against the new cube. Their available options have narrowed.':'A neighbour has no valid configuration. The solver will backtrack.';
+ $('statusDot').className='status-dot'+(ok?'':' error');
+ $('decision').innerHTML=`CELL [${x+1}, ${y+1}, ${z+1}]<br>DOMAIN: ${opts.length} → 1<br>CHOSEN MASK: ${selected.toString(2).padStart(6,'0')}<br>SOCKETS: ${popcount(selected)} / 6`;
+ if(!ok){cells[choice.i]=null;placed--;history.pop();backtracks++}
+ update();draw();
+}
+function popcount(n){let c=0;while(n){c+=n&1;n>>=1}return c}
+function update(){
+ $('placed').textContent=placed;$('options').textContent=active>=0&&cells[active]===null?domain(active).length:Math.max(0,64-placed);
+ $('checks').textContent=checks.toLocaleString();$('backtracks').textContent=backtracks;
+ $('progress').style.width=(placed/N*100)+'%';
+ $('s1').className='step'+(stepName==='select'?' active':'');$('s2').className='step'+(stepName==='collapse'?' active':'');$('s3').className='step'+(stepName==='propagate'?' active':'');
+ $('liveLabel').textContent=finished?'COMPLETE':running?'RUNNING':'PAUSED';
+ $('playBtn').textContent=running?'Ⅱ  PAUSE':'▶  PLAY';
+}
+function run(){clearInterval(timer);if(running&&!finished)timer=setInterval(solveStep,Math.max(90,900-speed*80))}
+function resize(){const r=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);canvas.width=r.width*dpr;canvas.height=r.height*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);draw()}
+function project(x,y,z){
+ const w=Math.min(canvas.clientWidth/(W+H+1)*1.25,canvas.clientHeight/(H+D+2)*1.25,66);
+ const h=w*.5,v=w*.72;
+ const ox=canvas.clientWidth/2-(W-H)*w/2,oy=canvas.clientHeight*.57;
+ return [ox+(x-y)*w,oy+(x+y)*h-z*v,w,h,v];
+}
+function polygon(points,fill,stroke='rgba(220,240,215,.12)'){
+ ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}
+}
+function drawCube(x,y,z,mask,ghost=false,highlight=false){
+ const [cx,cy,w,h,v]=project(x,y,z),top=[cx,cy-v],right=[cx+w,cy-v+h],front=[cx,cy+h*2],left=[cx-w,cy-v+h];
+ const k=popcount(mask),base=k===0?'#526153':k===1?'#72d9ce':k===2?'#a8dc72':k===3?'#c5f36a':'#e4efb5';
+ const alpha=ghost?.2:1;
+ ctx.globalAlpha=alpha;
+ polygon([top,[cx+w,cy-v+h],[cx,cy+h],[cx-w,cy-v+h]],highlight?'#ffad70':base);
+ polygon([left,[cx,cy+h],[cx,cy+h+v],[cx-w,cy-v+h]],shade(base,.72));
+ polygon([[cx,cy+h],[cx+w,cy-v+h],[cx+w,cy+h+v],[cx,cy+h+v]],shade(base,.52));
+ if(!ghost){
+  // socket indicators on the three visible faces
+  const glow=highlight?'#fff0d9':'#17251b';
+  ctx.fillStyle=glow;
+  if(bit(mask,4)){ctx.beginPath();ctx.arc(cx,cy-v+h*.46,3.2,0,Math.PI*2);ctx.fill()}
+  if(bit(mask,0)){ctx.beginPath();ctx.arc(cx+w*.52,cy-v+h*1.2,3,0,Math.PI*2);ctx.fill()}
+  if(bit(mask,2)){ctx.beginPath();ctx.arc(cx-w*.52,cy-v+h*1.2,3,0,Math.PI*2);ctx.fill()}
+  if(highlight){ctx.strokeStyle='#ffad70';ctx.lineWidth=2;ctx.stroke()}
+ }
+ ctx.globalAlpha=1;
+}
+function shade(hex,f){const n=parseInt(hex.slice(1),16),r=Math.floor(((n>>16)&255)*f),g=Math.floor(((n>>8)&255)*f),b=Math.floor((n&255)*f);return `rgb(${r},${g},${b})`}
+function draw(){
+ const cw=canvas.clientWidth,ch=canvas.clientHeight;if(!cw||!ch)return;
+ ctx.clearRect(0,0,cw,ch);
+ // floor grid
+ ctx.save();ctx.strokeStyle='rgba(197,243,106,.10)';ctx.lineWidth=1;
+ for(let x=0;x<=W;x++){const a=project(x,0,0),b=project(x,H,0);ctx.beginPath();ctx.moveTo(a[0],a[1]+a[4]+a[3]*2);ctx.lineTo(b[0],b[1]+b[4]+b[3]*2);ctx.stroke()}
+ for(let y=0;y<=H;y++){const a=project(0,y,0),b=project(W,y,0);ctx.beginPath();ctx.moveTo(a[0],a[1]+a[4]+a[3]*2);ctx.lineTo(b[0],b[1]+b[4]+b[3]*2);ctx.stroke()}
+ ctx.restore();
+ // draw from back to front, lower layers first
+ for(let z=0;z<D;z++)for(let sum=0;sum<W+H-1;sum++)for(let x=0;x<W;x++){const y=sum-x;if(y<0||y>=H)continue;const i=idx(x,y,z);
+  if(cells[i]!==null)drawCube(x,y,z,cells[i],false,i===active);
+  else if(i===active)drawCube(x,y,z,0,true,true);
+  else if(placed<8)drawCube(x,y,z,0,true,false);
+ }
+ // active cell marker
+ if(active>=0){const [x,y,z]=coords(active),p=project(x,y,z);ctx.fillStyle='#ffad70';ctx.font='10px monospace';ctx.fillText('ACTIVE',p[0]-20,p[1]-p[4]-9)}
+}
+$('playBtn').onclick=()=>{running=!running;update();run()};
+$('stepBtn').onclick=()=>{running=false;solveStep();update();run()};
+$('resetBtn').onclick=init;
+$('speed').oninput=e=>{speed=+e.target.value;$('speedVal').textContent=speed+'×';run()};
+window.addEventListener('resize',resize);
+resize();init();
+})();
+</script>
+</body>
+</html>
