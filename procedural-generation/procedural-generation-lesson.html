@@ -141,14 +141,14 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding-top:16px;display
     <p class="method-sub">A grid where every cell updates from its neighbours' states. Start from random static, then apply one rule — <i>"become a wall if 5+ of your 8 neighbours are walls, else become floor"</i> — a few times, and organic cave systems emerge. The same idea smooths coastlines and grows coral-like structures.</p>
     <div class="workspace">
       <div class="stage">
-        <div class="stage-top"><div class="stage-label">02 / CAVE SMOOTHING · RULE + FILL EDITABLE BELOW</div><div class="live" data-live="ca"><i></i><span>LIVE</span></div></div>
+        <div class="stage-top"><div class="stage-label">02 / CAVE SMOOTHING · SLIDERS SHOW THE SETTLED RESULT</div><div class="live" data-live="ca"><i></i><span>LIVE</span></div></div>
         <div class="canvas-wrap"><canvas id="cv-ca" width="576" height="384"></canvas></div>
         <div class="controls">
           <button class="primary" data-demo="ca" data-act="play">▶ PLAY</button>
           <button data-demo="ca" data-act="step">STEP →</button>
           <button data-demo="ca" data-act="regen">↻ REGEN</button>
-          <span class="ctl">FILL <input type="range" id="ca-fill" min="15" max="75" value="45" data-demo="ca" data-ctl="fill"></span>
-          <span class="ctl">RULE ≥ <input type="range" id="ca-rule" min="1" max="8" value="5" data-demo="ca" data-ctl="rule" style="width:54px"> WALL</span>
+          <span class="ctl">FILL <input type="range" id="ca-fill" min="35" max="60" value="45" data-demo="ca" data-ctl="fill"></span>
+          <span class="ctl">RULE ≥ <input type="range" id="ca-rule" min="4" max="6" value="5" data-demo="ca" data-ctl="rule" style="width:54px"> WALL</span>
           <span class="stat" id="ca-stat">iteration <b>0</b></span>
         </div>
       </div>
@@ -157,15 +157,17 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding-top:16px;display
           <ol class="steps">
             <li>Fill the grid randomly: ~45% wall, with a solid border.</li>
             <li>Each iteration, count each cell's 8 neighbours.</li>
-            <li><code>neighbours ≥ 5 → wall</code>, otherwise → floor. Both numbers are editable below — the rule <i>is</i> the parameter.</li>
+            <li><code>≥ rule → wall</code>, <code>&lt; rule−1 → floor</code>, in-between keeps its state. That middle ground is what makes the caves stable instead of washing away.</li>
             <li>After 4–5 iterations the static settles into smooth, connected caverns.</li>
           </ol>
           <div class="code">count = <em>sum of 8 neighbours</em>;
-new = (count &gt;= 5) ? WALL : FLOOR;</div>
+if (count &gt;= rule)      new = WALL;
+else if (count &lt; rule-1) new = FLOOR;
+else                     new = old;  <span class="k">// hysteresis</span></div>
         </div>
         <div class="side-card"><div class="card-kicker">Watch for</div>
           <ol class="steps"><li>Step 1: pure salt-and-pepper noise.</li><li>Step 2–3: clumps merge, lone cells vanish.</li><li>Step 4+: stable caves — further steps change almost nothing.</li></ol>
-          <div class="task"><b>TRY IT</b>Set RULE ≥ 3 with a low FILL — the world floods solid. Rule ≥ 7 with high FILL — it erases itself. The rule decides whether walls grow or shrink; the fill decides where they start.</div>
+          <div class="task"><b>TRY IT</b>Keep RULE ≥ 5 and slide FILL only: the map moves smoothly from sparse caves to caverns. RULE 4 builds fortresses (walls grow), RULE 6 scatters loose rocks. The WALL % readout tells you how walkable the map is.</div>
         </div>
       </aside>
     </div>
@@ -405,10 +407,10 @@ angle  = 22.5°</div>
   <!-- ============ 09 DIJKSTRA / FLOOD FILL ============ -->
   <section class="method" id="m9">
     <div class="method-head"><span class="method-num">METHOD 09</span><h2>Dijkstra maps &amp; flood fill — flow &amp; connectivity</h2></div>
-    <p class="method-sub">Flood fill spreads from a source across walkable cells; a <b>Dijkstra map</b> records the distance travelled. The gradient tells monsters where to flee, spawns where players can reach, and designers whether a level is <b>connected</b> — any floor the flood never reaches is unreachable and needs fixing. Roguelikes run these every turn.</p>
+    <p class="method-sub">Flood fill spreads from a source across walkable cells; a <b>Dijkstra map</b> records the distance travelled. That gradient isn't decoration — it <i>is</i> the route: follow it downhill and you trace the shortest path home, which is how monsters, followers and patrol AI find their way. It also doubles as a connectivity test: any floor the wave never reaches is unreachable. Roguelikes run these every turn.</p>
     <div class="workspace">
       <div class="stage">
-        <div class="stage-top"><div class="stage-label">09 / FLOOD FILL WAVE OVER A CAVE · UNREACHED = GREY</div><div class="live" data-live="dij"><i></i><span>LIVE</span></div></div>
+        <div class="stage-top"><div class="stage-label">09 / FLOOD FILL → DISTANCE MAP → PATH HOME · UNREACHED = RED</div><div class="live" data-live="dij"><i></i><span>LIVE</span></div></div>
         <div class="canvas-wrap"><canvas id="cv-dij" width="576" height="384"></canvas></div>
         <div class="controls">
           <button class="primary" data-demo="dij" data-act="play">▶ PLAY</button>
@@ -424,7 +426,9 @@ angle  = 22.5°</div>
             <li>Generate a cave (cellular automata from method 02).</li>
             <li>Put the central floor cell in a queue with distance 0.</li>
             <li>Pop a cell, push its unvisited floor neighbours with distance+1.</li>
-            <li>The expanding colour bands are the distance field; grey floors were never reached — <b>disconnected</b>.</li>
+            <li>The expanding colour bands are the distance field — every cell remembers how far it is from the source.</li>
+            <li>When the wave finishes, the map walks itself home: from the farthest cell it steps to distance−1, −2, −3… back to the source. That white route <i>is</i> the shortest path.</li>
+            <li>Red floors were never reached — the connectivity test failed and a designer would fix that map.</li>
           </ol>
           <div class="code">queue = [source]; dist[source] = 0
 <span class="k">while</span> queue:
@@ -435,8 +439,8 @@ angle  = 22.5°</div>
       queue.push(n)</div>
         </div>
         <div class="side-card"><div class="card-kicker">Watch for</div>
-          <ol class="steps"><li>The wave bends around walls — that bending is A*/Dijkstra pathing in miniature.</li><li>REGEN until you catch an unreachable grey pocket.</li></ol>
-          <div class="task"><b>TRY IT</b>Pick the farthest coloured cell from the source — that's where a well-placed generator would drop treasure or an exit.</div>
+          <ol class="steps"><li>Watch the wave bend around walls — that bending is Dijkstra/A* pathing in miniature.</li><li>At the end, the orange walker traces the shortest route home by rolling downhill on the distance numbers.</li><li>REGEN until a red pocket appears — the path can never enter it, and the stat flags it.</li></ol>
+          <div class="task"><b>TRY IT</b>Switch 4-WAY to 8-WAY: the path gets shorter (diagonals cost the same as steps) — that's exactly the trade-off your pathfinding mode makes.</div>
         </div>
       </aside>
     </div>
@@ -633,29 +637,37 @@ document.querySelectorAll("[data-demo]").forEach(el=>{
 {
   const ctx=ctx2d("cv-ca"),GW=96,GH=64,CELL=6;let grid,iter,rng;
   const ctl={fill:.45,rule:5};let baseSeed=0;
+  const SETTLE=6;
   function rollSeed(){baseSeed=0xCAFE+Math.floor(Math.random()*1e9)}
   function initGrid(){rng=mulberry32(baseSeed);grid=new Uint8Array(GW*GH);for(let y=0;y<GH;y++)for(let x=0;x<GW;x++)grid[y*GW+x]=(x===0||y===0||x===GW-1||y===GH-1)?1:(rng()<ctl.fill?1:0);iter=0;stat()}
-  function stat(){document.getElementById("ca-stat").innerHTML=`iteration <b>${iter}</b>`}
+  function stepGrid(){
+    const next=new Uint8Array(GW*GH);
+    for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){
+      if(x===0||y===0||x===GW-1||y===GH-1){next[y*GW+x]=1;continue}
+      let n=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;if(grid[(y+dy)*GW+(x+dx)])n++}
+      next[y*GW+x]=n>=ctl.rule?1:(n<ctl.rule-1?0:grid[y*GW+x]); // >= rule grows, < rule-1 erodes, in-between keeps — stable caves
+    }
+    grid=next;iter++;stat();
+  }
+  function settle(){ // re-simulate from the SAME starting static, show the outcome
+    initGrid();for(let i=0;i<SETTLE;i++)stepGrid();
+  }
+  function wallPct(){let w=0;for(let i=0;i<GW*GH;i++)if(grid[i])w++;return Math.round(100*w/(GW*GH))}
+  function stat(){document.getElementById("ca-stat").innerHTML=`iteration <b>${iter}</b> · wall <b>${wallPct()}%</b>`}
   const api={
-    reset(){rollSeed();initGrid()},
-    ctl(k,el){if(k==="fill")ctl.fill=+el.value/100;if(k==="rule")ctl.rule=+el.value;initGrid()}, // re-run with same seed + new rule/fill
-    step(){
-      const next=new Uint8Array(GW*GH);
-      for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){
-        if(x===0||y===0||x===GW-1||y===GH-1){next[y*GW+x]=1;continue}
-        let n=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;if(grid[(y+dy)*GW+(x+dx)])n++}
-        next[y*GW+x]=n>=ctl.rule?1:0;   // <- the editable rule
-      }
-      grid=next;iter++;stat();
-      if(iter>=8&&demos.ca.playing)demos.ca.pause(); // settled — stop the clock
-    },
+    reset(){rollSeed();settle()},   // REGEN = fresh static, shown settled
+    ctl(k,el){if(k==="fill")ctl.fill=+el.value/100;if(k==="rule")ctl.rule=+el.value;settle()}, // sliders: outcome only, same seed
+    step(){stepGrid();if(iter>=SETTLE+2&&demos.ca.playing)demos.ca.pause()},
     draw(){
       for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){
         ctx.fillStyle=grid[y*GW+x]?"#5c4a38":"#c9d6c0";ctx.fillRect(x*CELL,y*CELL,CELL,CELL);
       }
     }
   };
-  makeDemo("ca","cv-ca",api);rollSeed();initGrid();api.draw();
+  makeDemo("ca","cv-ca",api);
+  const d=demos.ca,origPlay=d.play.bind(d);
+  d.play=function(){initGrid();origPlay()}; // PLAY always animates from iteration 0 of the same static
+  rollSeed();settle();api.draw();
 }
 
 // ---------- 03 VORONOI ----------
@@ -1013,7 +1025,10 @@ document.querySelectorAll("[data-demo]").forEach(el=>{
 
 // ---------- 09 DIJKSTRA / FLOOD FILL ----------
 {
-  const ctx=ctx2d("cv-dij"),GW=96,GH=64,CELL=6;let grid,dist,frontier,distMax,reached,rng,totalFloor=1,links="4";
+  const ctx=ctx2d("cv-dij"),GW=96,GH=64,CELL=6;
+  let grid,dist,frontier,distMax,reached,rng,totalFloor=1,links="4";
+  let src=-1,farthest=-1,pathCells=[],pathShown=0,phase="flood";
+  function dirsNow(){return links==="8"?[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]:[[1,0],[-1,0],[0,1],[0,-1]]}
   function genCave(){
     let g=new Uint8Array(GW*GH);const r=mulberry32(0xD1AA+Math.floor(Math.random()*1e9));
     for(let i=0;i<g.length;i++)g[i]=r()<0.45?1:0;
@@ -1021,47 +1036,83 @@ document.querySelectorAll("[data-demo]").forEach(el=>{
       const n=new Uint8Array(GW*GH);
       for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){
         let c=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=GW||ny>=GH)continue;c+=g[ny*GW+nx]}
-        n[y*GW+x]=(x===0||y===0||x===GW-1||y===GH-1)?1:(c>=5?1:0);
+        n[y*GW+x]=(x===0||y===0||x===GW-1||y===GH-1)?1:(c>=5?1:(c<4?0:g[y*GW+x])); // same stable rule as method 02
       }
       g=n;
     }
     return g;
   }
-  function init(){grid=genCave();dist=new Int16Array(GW*GH).fill(-1);frontier=[];distMax=0;reached=0;totalFloor=0;
+  function init(){grid=genCave();dist=new Int16Array(GW*GH).fill(-1);frontier=[];distMax=0;reached=0;totalFloor=0;farthest=-1;pathCells=[];pathShown=0;phase="flood";
     // source = floor cell nearest centre
     let best=-1,bd=1e9;const cx=GW>>1,cy=GH>>1;
     for(let y=1;y<GH-1;y++)for(let x=1;x<GW-1;x++)if(!grid[y*GW+x]){const d=(x-cx)*(x-cx)+(y-cy)*(y-cy);if(d<bd){bd=d;best=y*GW+x}}
+    src=best;
     if(best>=0){dist[best]=0;frontier.push(best)}
     for(let i=0;i<GW*GH;i++)if(!grid[i])totalFloor++;
     stat()}
-  function stat(){document.getElementById("d-stat").innerHTML=`reachable <b>${(100*reached/totalFloor).toFixed(0)}%</b>`}
+  function stat(){
+    const el=document.getElementById("d-stat");
+    if(phase==="flood"){el.innerHTML=`reachable <b>${(100*reached/totalFloor).toFixed(0)}%</b>`;return}
+    const un=(100*(totalFloor-reached)/totalFloor).toFixed(0);
+    el.innerHTML=un>0?`path <b>${pathShown}</b> steps · <span style="color:var(--red)">⚠ ${un}% unreachable</span>`:`path <b>${pathShown}</b> steps · fully connected`;
+  }
+  function buildPath(){ // greedy descent: always step to a cell with distance-1
+    let cur=farthest;pathCells=[];
+    let guard=GW*GH;
+    while(cur!==src&&dist[cur]>0&&guard-->0){
+      pathCells.push(cur);
+      const x=cur%GW,y=cur/GW|0;
+      for(const[dx,dy]of dirsNow()){
+        const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=GW||ny>=GH)continue;
+        const ni=ny*GW+nx;
+        if(!grid[ni]&&dist[ni]===dist[cur]-1){cur=ni;break}
+      }
+    }
+    pathCells.push(src);pathShown=0;
+  }
   const api={
     reset:init,
     ctl(k,el){if(k==="links"){links=el.value;init()}},
     step(){
+      if(phase==="path"){
+        pathShown=Math.min(pathCells.length,pathShown+Math.max(2,pathCells.length/40|0));
+        stat();
+        if(pathShown>=pathCells.length&&demos.dij.playing)demos.dij.pause();
+        return;
+      }
       if(!frontier.length){if(demos.dij.playing)demos.dij.pause();return}
       const next=[];
-      const dirs=links==="8"?[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]:[[1,0],[-1,0],[0,1],[0,-1]];
       for(const i of frontier){
         const x=i%GW,y=i/GW|0;
-        for(const[dx,dy]of dirs){
+        for(const[dx,dy]of dirsNow()){
           const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=GW||ny>=GH)continue;
           const ni=ny*GW+nx;
-          if(!grid[ni]&&dist[ni]===-1){dist[ni]=dist[i]+1;distMax=Math.max(distMax,dist[ni]);next.push(ni);reached++}
+          if(!grid[ni]&&dist[ni]===-1){dist[ni]=dist[i]+1;next.push(ni);reached++;if(dist[ni]>distMax){distMax=dist[ni];farthest=ni}}
         }
       }
       frontier=next;
-      if(!frontier.length&&demos.dij.playing)demos.dij.pause();
+      if(!frontier.length){buildPath();phase="path";stat();return}
       stat();
     },
     draw(){
       for(let i=0;i<GW*GH;i++){
         const x=(i%GW)*CELL,y=(i/GW|0)*CELL;
         if(grid[i]){ctx.fillStyle="#241f19";ctx.fillRect(x,y,CELL,CELL)}
-        else if(dist[i]<0){ctx.fillStyle="#3a423c";ctx.fillRect(x,y,CELL,CELL)}
+        else if(dist[i]<0){ctx.fillStyle="#7a3030";ctx.fillRect(x,y,CELL,CELL)} // never reached: disconnected
         else{const t=dist[i]/Math.max(1,distMax);ctx.fillStyle=`hsl(${190-120*t} 55% ${52-18*t}%)`;ctx.fillRect(x,y,CELL,CELL)}
       }
+      // expanding wave
       ctx.fillStyle="#c5f36a";for(const i of frontier){ctx.fillRect((i%GW)*CELL+2,(i/GW|0)*CELL+2,CELL-4,CELL-4)}
+      // source marker
+      if(src>=0){ctx.fillStyle="#fff";ctx.fillRect((src%GW)*CELL+1,(src/GW|0)*CELL+1,CELL-2,CELL-2)}
+      // the path home: the gradient IS the route
+      if(phase==="path"&&pathCells.length){
+        ctx.strokeStyle="rgba(255,255,255,.95)";ctx.lineWidth=2.5;ctx.lineJoin="round";ctx.beginPath();
+        const n=Math.min(pathShown,pathCells.length);
+        for(let k=0;k<n;k++){const i=pathCells[k];const px=(i%GW)*CELL+CELL/2,py=(i/GW|0)*CELL+CELL/2;k?ctx.lineTo(px,py):ctx.moveTo(px,py)}
+        ctx.stroke();
+        const head=pathCells[n-1];ctx.fillStyle="#ffad70";ctx.fillRect((head%GW)*CELL+2,(head/GW|0)*CELL+2,CELL-4,CELL-4);
+      }
     }
   };
   makeDemo("dij","cv-dij",api);
