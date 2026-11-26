@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Procedural Generation — Methods Lab</title>
+<style>
+:root{
+  --bg:#101311;--panel:#171c19;--panel2:#1d2420;--line:#303a33;
+  --text:#edf2e9;--muted:#9aa79b;--lime:#c5f36a;--cyan:#72d9ce;--orange:#ffad70;--red:#ff7272;
+  --mono:ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.14;background-image:linear-gradient(rgba(197,243,106,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(197,243,106,.08) 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(to bottom,black,transparent 70%)}
+header{border-bottom:1px solid var(--line);padding:0 clamp(18px,4vw,56px);height:64px;display:flex;align-items:center;justify-content:space-between;background:#101311dd;position:sticky;top:0;backdrop-filter:blur(10px);z-index:20}
+.brand{display:flex;gap:12px;align-items:center;font:700 13px var(--mono);letter-spacing:.06em}
+.mark{width:27px;height:27px;border:1px solid var(--lime);display:grid;place-items:center;color:var(--lime);font-size:13px}
+.header-right{font:11px var(--mono);color:var(--muted);letter-spacing:.1em}
+nav.toc{max-width:1180px;margin:26px auto 0;padding:0 clamp(18px,4vw,56px);display:flex;gap:8px;flex-wrap:wrap}
+nav.toc a{font:10px var(--mono);letter-spacing:.08em;color:var(--muted);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;transition:.15s}
+nav.toc a:hover{color:var(--lime);border-color:var(--lime)}
+main{max-width:1180px;margin:auto;padding:34px clamp(18px,4vw,56px) 70px;position:relative}
+.eyebrow{font:11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--lime);display:flex;align-items:center;gap:10px}
+.eyebrow:before{content:"";width:22px;height:1px;background:var(--lime)}
+h1{font-size:clamp(32px,5vw,56px);line-height:1.04;letter-spacing:-.04em;margin:14px 0 12px;font-weight:650}
+h1 span{color:var(--lime)}
+.intro{color:var(--muted);max-width:720px;line-height:1.7;font-size:15px;margin:0 0 8px}
+.videos{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 0}
+.videos a{font:11px var(--mono);color:var(--cyan);text-decoration:none;border:1px solid var(--line);border-radius:6px;padding:8px 12px;line-height:1.4}
+.videos a:hover{border-color:var(--cyan)}
+.videos small{display:block;color:var(--muted)}
+section.method{margin-top:46px;scroll-margin-top:80px}
+.method-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.method-num{font:11px var(--mono);color:var(--lime);letter-spacing:.14em;border:1px solid var(--line);border-radius:999px;padding:4px 11px;white-space:nowrap}
+.method-head h2{font-size:clamp(21px,3vw,30px);margin:0;letter-spacing:-.03em;font-weight:650}
+.method-sub{color:var(--muted);font-size:13.5px;line-height:1.65;max-width:780px;margin:10px 0 16px}
+.method-sub code,.steps li code,.task code{font:11.5px var(--mono);background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:1px 6px;color:var(--cyan)}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:stretch}
+.stage,.side-card{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.stage-top{height:44px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 16px;gap:10px}
+.stage-label{font:11px var(--mono);letter-spacing:.12em;color:var(--muted)}
+.live{font:10px var(--mono);color:var(--lime);display:flex;gap:7px;align-items:center}
+.live i{width:6px;height:6px;border-radius:50%;background:var(--lime);box-shadow:0 0 10px var(--lime)}
+.live.paused{color:var(--muted)}.live.paused i{background:var(--muted);box-shadow:none}
+.canvas-wrap{background:#0d100e;display:flex;justify-content:center;padding:14px}
+canvas{display:block;max-width:100%;height:auto;border:1px solid #232b25;border-radius:6px}
+.controls{display:flex;align-items:center;gap:8px;padding:12px 15px;border-top:1px solid var(--line);flex-wrap:wrap}
+button{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:8px 13px;border-radius:5px;font:11px var(--mono);cursor:pointer;transition:.15s}
+button:hover{border-color:var(--lime);color:var(--lime)}
+button.primary{background:var(--lime);border-color:var(--lime);color:#11170e;font-weight:700}
+button.primary:hover{background:#d6ff8b;color:#11170e}
+.ctl{display:flex;align-items:center;gap:7px;font:10px var(--mono);color:var(--muted);letter-spacing:.06em}
+input[type=range]{width:80px;accent-color:var(--lime)}
+input[type=number],input[type=text]{width:76px;background:var(--panel2);border:1px solid var(--line);color:var(--text);font:11px var(--mono);padding:6px 8px;border-radius:5px}
+.stat{font:10px var(--mono);color:var(--muted);margin-left:auto;letter-spacing:.06em}
+.stat b{color:var(--lime);font-weight:500}
+.side{display:flex;flex-direction:column;gap:14px}
+.side-card{padding:16px}
+.card-kicker{font:10px var(--mono);letter-spacing:.13em;color:var(--muted);text-transform:uppercase;margin-bottom:11px}
+ol.steps{margin:0;padding-left:18px;color:#cbd4ca;font-size:12.5px;line-height:1.6;display:flex;flex-direction:column;gap:7px}
+ol.steps li::marker{color:var(--lime);font:10px var(--mono)}
+.code{font:11px/1.7 var(--mono);color:#a8b6a8;background:#111713;border:1px solid #29332b;border-radius:6px;padding:11px;margin-top:12px;overflow-x:auto;white-space:pre}
+.code em{font-style:normal;color:var(--cyan)}
+.code .k{color:var(--orange)}
+.task{background:var(--panel2);border-left:2px solid var(--cyan);border-radius:0 6px 6px 0;padding:10px 12px;font-size:12px;color:#cbd4ca;line-height:1.55;margin-top:12px}
+.task b{font:10px var(--mono);color:var(--cyan);letter-spacing:.1em;display:block;margin-bottom:4px}
+.modern-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:18px}
+.modern-card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.modern-card h3{margin:0 0 8px;font-size:15px;letter-spacing:-.02em}
+.modern-card .tag{font:9.5px var(--mono);letter-spacing:.12em;color:var(--cyan);text-transform:uppercase;display:block;margin-bottom:9px}
+.modern-card p{margin:0;color:var(--muted);font-size:12.5px;line-height:1.65}
+.modern-card p b{color:var(--text);font-weight:600}
+.lablink{display:inline-block;margin-top:14px;background:var(--lime);color:#11170e;font:700 12px var(--mono);padding:10px 16px;border-radius:6px;text-decoration:none}
+.lablink:hover{background:#d6ff8b}
+footer{border-top:1px solid var(--line);margin-top:60px;padding-top:16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#758176;font:10px var(--mono);letter-spacing:.08em}
+@media(max-width:900px){.workspace{grid-template-columns:1fr}.side{flex-direction:row;flex-wrap:wrap}.side-card{flex:1 1 260px}}
+@media(max-width:560px){.side{flex-direction:column}.stat{margin-left:0;width:100%}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="mark">PG</div> PROCEDURAL GENERATION <span style="color:#667267">// METHODS LAB</span></div><div class="header-right">RULES · RANDOMNESS · SEEDS</div></header>
+<main>
+  <div class="eyebrow">Procedural generation / lesson</div>
+  <h1>Rules and randomness<br><span>build the world.</span></h1>
+  <p class="intro">Procedural generation creates content — maps, terrain, textures, dungeons, trees, quests — <b>algorithmically</b>, from rules, randomness and a seed, rather than placing every asset by hand. Every demo below is live: press <code>PLAY</code> to watch the algorithm run, <code>STEP</code> to advance one stage at a time, and <code>REGEN</code> for a new seed.</p>
+  <div class="videos">
+    <a href="https://www.youtube.com/watch?v=ZuKuPjf_5Fk" target="_blank" rel="noopener">▶ Procedural Generation in Games<small>Computerphile · 35:11</small></a>
+    <a href="https://www.youtube.com/watch?v=8V_amdLWL10" target="_blank" rel="noopener">▶ 4 Clever Algorithms Game Developers Use<small>Rogue's Den · 2m</small></a>
+    <a href="https://www.youtube.com/watch?v=ZoU6hutLpkw" target="_blank" rel="noopener">▶ What is Procedural Generation?<small>AieEdu · 2:15</small></a>
+  </div>
+  <nav class="toc">
+    <a href="#m1">01 Noise</a><a href="#m2">02 Cellular automata</a><a href="#m3">03 Voronoi</a><a href="#m4">04 Erosion</a><a href="#m5">05 Random walk</a><a href="#m6">06 BSP</a><a href="#m7">07 WFC</a><a href="#m8">08 L-systems</a><a href="#m9">09 Dijkstra / flood fill</a><a href="#m10">10 Seeds &amp; PRNGs</a><a href="#modern">11 Modern methods</a><a href="#unity" style="color:var(--lime);border-color:var(--lime)">Unity lab ↓</a>
+  </nav>
+
+  <!-- ============ 01 NOISE ============ -->
+  <section class="method" id="m1">
+    <div class="method-head"><span class="method-num">METHOD 01</span><h2>Noise functions — Perlin &amp; Simplex</h2></div>
+    <p class="method-sub">Noise is a smooth, random-looking gradient function: give it coordinates, it returns a value between 0 and 1. It is the foundation of terrain, biome maps, clouds and textures. <b>Octaves</b> layer the same noise at doubling frequencies — the first octave makes hills, higher octaves add detail. That stacking is called <b>fBm</b> (fractal Brownian motion).</p>
+    <div class="workspace">
+      <div class="stage">
+        <div class="stage-top"><div class="stage-label">01 / HEIGHTMAP · FBM FROM LAYERED VALUE NOISE</div><div class="live" data-live="noise"><i></i><span>LIVE</span></div></div>
+        <div class="canvas-wrap"><canvas id="cv-noise" width="576" height="384"></canvas></div>
+        <div class="controls">
+          <button class="primary" data-demo="noise" data-act="play">▶ PLAY</button>
+          <button data-demo="noise" data-act="step">STEP →</button>
+          <button data-demo="noise" data-act="regen">↻ REGEN</button>
+          <span class="ctl">OCTAVES <input type="range" id="n-oct" min="1" max="6" value="4" data-demo="noise" data-ctl="oct"></span>
+          <span class="ctl">SCALE <input type="range" id="n-scale" min="10" max="90" value="30" data-demo="noise" data-ctl="scale"></span>
+          <span class="ctl">PERSIST <input type="range" id="n-pers" min="20" max="75" value="50" data-demo="noise" data-ctl="pers"></span>
+          <span class="stat" id="n-stat">octave <b>1/4</b></span>
+        </div>
+      </div>
+      <aside class="side">
+        <div class="side-card"><div class="card-kicker">How it works</div>
+          <ol class="steps">
+            <li>At every grid point, sample smooth noise at a base frequency (one big blob per few tiles).</li>
+            <li>Add a second sample at <b>double frequency, half amplitude</b> — smaller bumps.</li>
+            <li>Repeat for each octave. Sum, then normalise back to 0–1.</li>
+            <li>Map the value to terrain: low → water, mid → grass, high → rock and snow.</li>
+          </ol>
+          <div class="code"><span class="k">float</span> h = 0, amp = 1, freq = 1;
+<span class="k">for</span> (<em>o</em> = 0; o &lt; octaves; o++) {
+  h += amp * Noise(x*freq, y*freq);
+  amp *= <em>persistence</em>;  freq *= 2;
+}</div>
+        </div>
+        <div class="side-card"><div class="card-kicker">Watch for</div>
+          <ol class="steps"><li>Drag <b>OCTAVES to 1</b> — smooth but blobby, no detail.</li><li>Back to 6 — same hills, now with fine texture.</li><li>Low <b>PERSIST</b> = subtle detail; high = noisy.</li></ol>
+          <div class="task"><b>TRY IT</b>Set persistence high and octaves 6 — when does terrain stop reading as "hills" and start reading as "static"?</div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ 02 CELLULAR AUTOMATA ============ -->
+  <section class="method" id="m2">
+    <div class="method-head"><span class="method-num">METHOD 02</span><h2>Cellular automata — caves</h2></div>
+    <p class="method-sub">A grid where every cell updates from its neighbours' states. Start from random static, then apply one rule — <i>"become a wall if 5+ of your 8 neighbours are walls, else become floor"</i> — a few times, and organic cave systems emerge. The same idea smooths coastlines and grows coral-like structures.</p>
+    <div class="workspace">
+      <div class="stage">
+        <div class="stage-top"><div class="stage-label">02 / CAVE SMOOTHING · RULE: ≥5 NEIGHBOURS ⇒ WALL</div><div class="live" data-live="ca"><i></i><span>LIVE</span></div></div>
+        <div class="canvas-wrap"><canvas id="cv-ca" width="576" height="384"></canvas></div>
+        <div class="controls">
+          <button class="primary" data-demo="ca" data-act="play">▶ PLAY</button>
+          <button data-demo="ca" data-act="step">STEP →</button>
+          <button data-demo="ca" data-act="regen">↻ REGEN</button>
+          <span class="stat" id="ca-stat">iteration <b>0</b></span>
+        </div>
+      </div>
+      <aside class="side">
+        <div class="side-card"><div class="card-kicker">How it works</div>
+          <ol class="steps">
+            <li>Fill the grid randomly: ~45% wall, with a solid border.</li>
+            <li>Each iteration, count each cell's 8 neighbours.</li>
+            <li><code>neighbours ≥ 5 → wall</code>, otherwise → floor.</li>
+            <li>After 4–5 iterations the static settles into smooth, connected caverns.</li>
+          </ol>
+          <div class="code">count = <em>sum of 8 neighbours</em>;
+new = (count &gt;= 5) ? WALL : FLOOR;</div>
+        </div>
+        <div class="side-card"><div class="card-kicker">Watch for</div>
+          <ol class="steps"><li>Step 1: pure salt-and-pepper noise.</li><li>Step 2–3: clumps merge, lone cells vanish.</li><li>Step 4+: stable caves — further steps change almost nothing.</li></ol>
+          <div class="task"><b>TRY IT</b>Regen a few seeds. Which ones produce a cave that is all floor or all wall? (Real generators check connectivity afterwards — see method 09.)</div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ 03 VORONOI ============ -->
+  <section class="method" id="m3">
+    <div class="method-head"><span class="method-num">METHOD 03</span><h2>Voronoi diagrams — territories</h2></div>
+    <p class="method-sub">Scatter seed points, then give every location to its nearest seed. The space splits into organic regions — territory maps, biome regions, cracked mud, cell shading, province borders in strategy games. Here you watch the regions <b>grow outward simultaneously</b> from each seed until they collide — that collision front <i>is</i> the Voronoi edge.</p>
+    <div class="workspace">
+      <div class="stage">
+        <div class="stage-top"><div class="stage-label">03 / GROWING REGIONS · NEAREST-SEED PARTITION</div><div class="live" data-live="voronoi"><i></i><span>LIVE</span></div></div>
+        <div class="canvas-wrap"><canvas id="cv-voronoi" width="576" height="384"></canvas></div>
+        <div class="controls">
+          <button class="primary" data-demo="voronoi" data-act="play">▶ PLAY</button>
+          <button data-demo="voronoi" data-act="step">STEP →</button>
+          <button data-demo="voronoi" data-act="regen">↻ REGEN</button>
+          <span class="ctl">SEEDS <input type="range" id="v-n" min="6" max="60" value="26" data-demo="voronoi" data-ctl="n"></span>
+          <span class="stat" id="v-stat">wave <b>0</b></span>
+        </div>
+      </div>
+      <aside class="side">
+        <div class="side-card"><div class="card-kicker">How it works</div>
+          <ol class="steps">
+            <li>Place N seed points at random.</li>
+            <li>All seeds expand one ring per step — a simultaneous flood fill.</li>
+            <li>Where two fronts meet, the cell keeps its first owner: that's the border.</li>
+            <li>Equivalent to assigning each pixel to its <b>nearest seed</b> — the flood is just the slow, visible version.</li>
+          </ol>
+          <div class="code"><span class="k">for</span> each pixel p:
+  owner = <em>argmin</em> dist(p, seed[i])</div>
+        </div>
+        <div class="side-card"><div class="card-kicker">Watch for</div>
+          <ol class="steps"><li>Fronts collide midway — borders freeze exactly where waves meet.</li><li>Crowded seeds make small cells; isolated seeds claim huge territory.</li></ol>
+          <div class="task"><b>TRY IT</b>Set 6 seeds and compare cell sizes with 60. Where in a game would you want <i>unequal</i> regions? (Hint: weighted distance = weighted Voronoi.)</div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ 04 EROSION ============ -->
+  <section class="method" id="m4">
+    <div class="method-head"><span class="method-num">METHOD 04</span><h2>Erosion simulation — sculpting terrain</h2></div>
+    <p class="method-sub">Noise terrain looks right at a glance but lacks the carved valleys, gullies and alluvial flats of real landscapes. Hydraulic erosion drops thousands of virtual water droplets on the heightmap: each rolls downhill, picks up sediment on steep slopes and drops it where the flow slows — the same physics that carved real valleys.</p>
+    <div class="workspace">
+      <div class="stage">
+        <div class="stage-top"><div class="stage-label">04 / HYDRAULIC EROSION · DROPLETS CARVING VALLEYS</div><div class="live" data-live="erosion"><i></i><span>LIVE</span></div></div>
+        <div class="canvas-wrap"><canvas id="cv-erosion" width="576" height="384"></canvas></div>
+        <div class="controls">
+          <button class="primary" data-demo="erosion" data-act="play">▶ PLAY</button>
+          <button data-demo="erosion" data-act="step">STEP →</button>
+          <button data-demo="erosion" data-act="regen">↻ REGEN</button>
+          <span class="ctl">DROPS/STEP <input type="range" id="e-n" min="5" max="80" value="25" data-demo="erosion" data-ctl="n"></span>
+          <span class="stat" id="e-stat">droplets <b>0</b></span>
+        </div>
+      </div>
+      <aside class="side">
+        <div class="side-card"><div class="card-kicker">How it works</div>
+          <ol class="steps">
+            <li>Start from a noise heightmap (method 01).</li>
+            <li>Drop a particle at a random point. Look at its 8 neighbours.</li>
+            <li>Roll to the lowest neighbour, carrying sediment.</li>
+            <li>Carve a little from the cell it leaves, deposit a little where it slows or stops. Repeat thousands of times.</li>
+          </ol>
+          <div class="code">next = <em>lowest of 8 neighbours</em>;
+dh = h[here] - h[next];
+h[here] -= <em>carve</em>(dh);   <span class="k">// erode</span>
+h[next] += <em>carve</em>(dh)/2; <span class="k">// deposit</span></div>
+        </div>
+        <div class="side-card"><div class="card-kicker">Watch for</div>
+          <ol class="steps"><li>Ridges sharpen into gullies; slopes smooth into flats.</li><li>The lime trace shows the current droplet's downhill path.</li></ol>
+          <div class="task"><b>TRY IT</b>Let it run for 2000+ droplets, then REGEN. Erosion is why AAA terrain tools (Houdini, Unity terrain brushes) ship erosion as a feature.</div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ 05 RANDOM WALK ============ -->
+  <section class="method" id="m5">
+    <div class="method-head"><span class="method-num">METHOD 05</span><h2>Random walk — the drunkard's walk</h2></div>
+    <p class="method-sub">An agent starts somewhere and staggers in a random direction each step, carving the cells it passes through. That's the whole algorithm — and it produces winding tunnels, cave systems and river networks for the price of a few lines of code. Weighted direction choices (e.g. keep drifting the same way) make straighter tunnels; multiple walkers make bigger caves.</p>
+    <div class="workspace">
+      <div class="stage">
+        <div class="stage-top"><div class="stage-label">05 / DRUNKARD'S WALK · AGENT CARVES AS IT MOVES</div><div class="live" data-live="walk"><i></i><span>LIVE</span></div></div>
+        <div class="canvas-wrap"><canvas id="cv-walk" width="576" height="384"></canvas></div>
+        <div class="controls">
+          <button class="primary" data-demo="walk" data-act="play">▶ PLAY</button>
+          <button data-demo="walk" data-act="step">STEP →</button>
+          <button data-demo="walk" data-act="regen">↻ REGEN</button>
+          <span class="ctl">DRIFT <input type="range" id="w-drift" min="0" max="90" value="55" data-demo="walk" data-ctl="drift"></span>
+          <span class="stat" id="w-stat">carved <b>0%</b></span>
+        </div>
+      </div>
+      <aside class="side">
+        <div class="side-card"><div class="card-kicker">How it works</div>
+          <ol class="steps">
+            <li>Fill the map with wall; place the agent at the centre.</li>
+            <li>Each step: with probability <b>DRIFT</b> keep the previous direction, otherwise pick a new random one.</li>
+            <li>Move one cell, carve it to floor. Stop after N steps or when enough floor exists.</li>
+          </ol>
+          <div class="code">dir = (rand() &lt; drift) ? dir
+                      : <em>randomDirection</em>();
+pos += dir;  map[pos] = FLOOR;</div>
+        </div>
+        <div class="side-card"><div class="card-kicker">Watch for</div>
+          <ol class="steps"><li>Low drift: a tangled warren, going nowhere fast.</li><li>High drift: long confident tunnels with occasional turns.</li></ol>
+          <div class="task"><b>TRY IT</b>Compare drift 0 vs 90. Which feels like a cave, and which like a corridor dungeon? Same algorithm — one parameter apart.</div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ 06 BSP ============ -->
+  <section class="method" id="m6">
+    <div class="method-head"><span class="method-num">METHOD 06</span><h2>Binary space partitioning — dungeons</h2></div>
+    <p class="method-sub">BSP recursively cuts the map into two halves, then cuts the halves, until each leaf region is a good room size. Rooms are placed inside leaves, then reconnected through their shared parent splits with corridors — guaranteeing every room is reachable. It's also the data structure behind classic engine visibility (Doom, Quake).</p>
+    <div class="workspace">
+      <div class="stage">
+        <div class="stage-top"><div class="stage-label">06 / BSP · RECURSIVE SPLIT → ROOMS → CORRIDORS</div><div class="live" data-live="bsp"><i></i><span>LIVE</span></div></div>
+        <div class="canvas-wrap"><canvas id="cv-bsp" width="576" height="384"></canvas></div>
+        <div class="controls">
+          <button class="primary" data-demo="bsp" data-act="play">▶ PLAY</button>
+          <button data-demo="bsp" data-act="step">STEP →</button>
+          <button data-demo="bsp" data-act="regen">↻ REGEN</button>
+          <span class="stat" id="b-stat">phase <b>splitting</b></span>
+        </div>
+      </div>
+      <aside class="side">
+        <div class="side-card"><div class="card-kicker">How it works</div>
+          <ol class="steps">
+            <li>Start with one rectangle covering the map.</li>
+            <li>Cut it vertically or horizontally (whichever fits) at a random position in the middle third.</li>
+            <li>Recurse on both halves until regions are small enough.</li>
+            <li>Put a random-sized room inside each leaf, then join sibling rooms with L-shaped corridors up the tree.</li>
+          </ol>
+          <div class="code"><span class="k">function</span> split(rect):
+  <span class="k">if</span> tooSmall(rect) <span class="k">return</span> leaf(rect)
+  axis = rect.w &gt; rect.h ? V : H
+  at = <em>random middle third</em>
+  split(left);  split(right);</div>
+        </div>
+        <div class="side-card"><div class="card-kicker">Watch for</div>
+          <ol class="steps"><li>Phase 1: the tree of splits grows widest-first.</li><li>Phase 2: rooms appear inside every leaf.</li><li>Phase 3: corridors trace the tree upward — no room is ever orphaned.</li></ol>
+          <div class="task"><b>TRY IT</b>Trace two rooms with your eye back to their shared parent split — that's the corridor route the algorithm chose.</div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ 07 WFC ============ -->
+  <section class="method" id="m7">
+    <div class="method-head"><span class="method-num">METHOD 07</span><h2>Wave Function Collapse — tile maps</h2></div>
+    <p class="method-sub">Every cell starts as a <b>superposition</b> of all possible tiles. Repeatedly: pick the cell with the fewest remaining options (lowest "entropy"), collapse it to one tile, then <b>propagate</b> — remove now-impossible options from neighbours based on edge sockets. Contradiction (a cell with zero options) means restart or backtrack. Shipped in <b>Bad North</b>, <b>Cities: Skylines 2</b> mods and countless indies.</p>
+    <div class="workspace">
+      <div class="stage">
+        <div class="stage-top"><div class="stage-label">07 / TILE WFC · EDGE SOCKETS: LAND / WATER / ROAD</div><div class="live" data-live="wfc"><i></i><span>LIVE</span></div></div>
+        <div class="canvas-wrap"><canvas id="cv-wfc" width="576" height="396"></canvas></div>
+        <div class="controls">
+          <button class="primary" data-demo="wfc" data-act="play">▶ PLAY</button>
+          <button data-demo="wfc" data-act="step">STEP →</button>
+          <button data-demo="wfc" data-act="regen">↻ REGEN</button>
+          <span class="ctl"><input type="checkbox" id="wfc-entropy" data-demo="wfc" data-ctl="entropy" checked> ENTROPY VIEW</span>
+          <span class="stat" id="wfc-stat">collapsed <b>0%</b></span>
+        </div>
+      </div>
+      <aside class="side">
+        <div class="side-card"><div class="card-kicker">How it works</div>
+          <ol class="steps">
+            <li>Each tile has edge sockets: water, land or road on each side.</li>
+            <li>Two tiles may touch only where their shared sockets <b>match</b>.</li>
+            <li>Collapse the lowest-entropy cell to a weighted random tile.</li>
+            <li>Propagate: each neighbour keeps only tiles compatible with what's now next to it. Repeat until the grid is settled — or a cell hits zero options (contradiction → restart).</li>
+          </ol>
+          <div class="code"><span class="k">while</span> uncollapsed:
+  cell = <em>min entropy</em>()
+  tile = <em>weightedPick</em>(cell.allowed)
+  cell.fixed = tile
+  <em>propagate</em>(cell)  <span class="k">// prune neighbours</span></div>
+        </div>
+        <div class="side-card"><div class="card-kicker">Watch for</div>
+          <ol class="steps"><li>Grey dots = options remaining; fewer dots = lower entropy.</li><li>One collapse prunes neighbours, which prunes theirs — the wave spreads.</li><li>Look for bridges where a road crosses water.</li></ol>
+          <div class="task"><b>TRY IT</b>Turn ENTROPY VIEW off to see the map only. Then watch for a red contradiction cell — real solvers backtrack here instead of restarting.</div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ 08 L-SYSTEMS ============ -->
+  <section class="method" id="m8">
+    <div class="method-head"><span class="method-num">METHOD 08</span><h2>L-systems — growing plants &amp; cities</h2></div>
+    <p class="method-sub">An L-system rewrites a string of symbols over and over (<code>F → F[+F]F[-F]</code>…), then draws the final string with a turtle: <code>F</code> = forward, <code>+</code>/<code>-</code> = turn, <code>[ ]</code> = branch stack. Tiny rules produce astonishingly plant-like branching — used for vegetation (SpeedTree-style), road networks and building façades.</p>
+    <div class="workspace">
+      <div class="stage">
+        <div class="stage-top"><div class="stage-label">08 / STRING REWRITING → TURTLE GRAPHICS</div><div class="live" data-live="lsys"><i></i><span>LIVE</span></div></div>
+        <div class="canvas-wrap"><canvas id="cv-lsys" width="576" height="384"></canvas></div>
+        <div class="controls">
+          <button class="primary" data-demo="lsys" data-act="play">▶ PLAY</button>
+          <button data-demo="lsys" data-act="step">STEP →</button>
+          <button data-demo="lsys" data-act="regen">↻ REPLAY</button>
+          <select id="l-preset" data-demo="lsys" data-ctl="preset" style="background:var(--panel2);border:1px solid var(--line);color:var(--text);font:11px var(--mono);padding:6px 8px;border-radius:5px"><option value="plant">Plant (F→FF-[-F+F+F]+[+F-F-F])</option><option value="tree">Tree (F→F[+F]F[-F][F])</option><option value="weed">Weed (F→F[+F][-F]F)</option></select>
+          <span class="stat" id="l-stat">iteration <b>0</b> · <b>1</b> symbol</span>
+        </div>
+      </div>
+      <aside class="side">
+        <div class="side-card"><div class="card-kicker">How it works</div>
+          <ol class="steps">
+            <li>Start from an axiom string, here a single <code>F</code>.</li>
+            <li>Every iteration replaces every <code>F</code> with the rule's right-hand side.</li>
+            <li>The turtle reads the final string: <code>F</code> draws, <code>+/−</code> rotates by the angle, <code>[</code> saves position, <code>]</code> restores it.</li>
+            <li>Iterations × rule = complexity: 6 F's after one rewrite, thousands after four.</li>
+          </ol>
+          <div class="code">axiom  = <em>"F"</em>
+rule F → FF-[-F+F+F]+[+F-F-F]
+angle  = 22.5°</div>
+        </div>
+        <div class="side-card"><div class="card-kicker">Watch for</div>
+          <ol class="steps"><li>Each STEP rewrites the string, then the drawing grows segment by segment.</li><li>Branches always sprout from the same relative angles — that's why it looks organic, not random.</li></ol>
+          <div class="task"><b>TRY IT</b>Switch presets and compare silhouettes. Imagine the turtle drawing roads instead of stems: <code>+</code> and <code>−</code> become city junctions.</div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ 09 DIJKSTRA / FLOOD FILL ============ -->
+  <section class="method" id="m9">
+    <div class="method-head"><span class="method-num">METHOD 09</span><h2>Dijkstra maps &amp; flood fill — flow &amp; connectivity</h2></div>
+    <p class="method-sub">Flood fill spreads from a source across walkable cells; a <b>Dijkstra map</b> records the distance travelled. The gradient tells monsters where to flee, spawns where players can reach, and designers whether a level is <b>connected</b> — any floor the flood never reaches is unreachable and needs fixing. Roguelikes run these every turn.</p>
+    <div class="workspace">
+      <div class="stage">
+        <div class="stage-top"><div class="stage-label">09 / FLOOD FILL WAVE OVER A CAVE · UNREACHED = GREY</div><div class="live" data-live="dij"><i></i><span>LIVE</span></div></div>
+        <div class="canvas-wrap"><canvas id="cv-dij" width="576" height="384"></canvas></div>
+        <div class="controls">
+          <button class="primary" data-demo="dij" data-act="play">▶ PLAY</button>
+          <button data-demo="dij" data-act="step">STEP →</button>
+          <button data-demo="dij" data-act="regen">↻ REGEN</button>
+          <span class="stat" id="d-stat">reachable <b>0%</b></span>
+        </div>
+      </div>
+      <aside class="side">
+        <div class="side-card"><div class="card-kicker">How it works</div>
+          <ol class="steps">
+            <li>Generate a cave (cellular automata from method 02).</li>
+            <li>Put the central floor cell in a queue with distance 0.</li>
+            <li>Pop a cell, push its unvisited floor neighbours with distance+1.</li>
+            <li>The expanding colour bands are the distance field; grey floors were never reached — <b>disconnected</b>.</li>
+          </ol>
+          <div class="code">queue = [source]; dist[source] = 0
+<span class="k">while</span> queue:
+  c = queue.pop()
+  <span class="k">for</span> n <span class="k">in</span> walkable(c):
+    <span class="k">if</span> dist[n] unset:
+      dist[n] = dist[c] + 1
+      queue.push(n)</div>
+        </div>
+        <div class="side-card"><div class="card-kicker">Watch for</div>
+          <ol class="steps"><li>The wave bends around walls — that bending is A*/Dijkstra pathing in miniature.</li><li>REGEN until you catch an unreachable grey pocket.</li></ol>
+          <div class="task"><b>TRY IT</b>Pick the farthest coloured cell from the source — that's where a well-placed generator would drop treasure or an exit.</div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ 10 SEEDS ============ -->
+  <section class="method" id="m10">
+    <div class="method-head"><span class="method-num">METHOD 10</span><h2>Seeds &amp; deterministic PRNGs — reproducibility</h2></div>
+    <p class="method-sub">Computers don't do true randomness — they run a <b>pseudo-random generator</b>: a formula where the next number comes from the last, started from one integer, the <b>seed</b>. Same seed ⇒ same entire world. That's how speedrunners share seeds, testers reproduce bugs, and Minecraft players trade world coordinates.</p>
+    <div class="workspace">
+      <div class="stage">
+        <div class="stage-top"><div class="stage-label">10 / ONE SEED, TWO IDENTICAL WORLDS</div><div class="live" data-live="seed"><i></i><span>LIVE</span></div></div>
+        <div class="canvas-wrap" style="gap:12px">
+          <canvas id="cv-seedA" width="272" height="192" style="max-width:48%"></canvas>
+          <canvas id="cv-seedB" width="272" height="192" style="max-width:48%"></canvas>
+        </div>
+        <div class="controls">
+          <button class="primary" data-demo="seed" data-act="regen">↻ NEW SEED</button>
+          <button data-demo="seed" data-act="step">RE-RUN SAME SEED</button>
+          <span class="ctl">SEED <input type="number" id="s-val" value="1337" data-demo="seed" data-ctl="seed"></span>
+          <span class="stat" id="s-stat">maps <b>identical</b></span>
+        </div>
+      </div>
+      <aside class="side">
+        <div class="side-card"><div class="card-kicker">How it works</div>
+          <ol class="steps">
+            <li>Create two generators with the <b>same seed</b> — both worlds use their own PRNG instance.</li>
+            <li>NEW SEED changes both together; the maps stay identical.</li>
+            <li>Type a different seed and both worlds change, still in lockstep.</li>
+            <li>To <b>save</b> a generated world you often just store the seed — a whole map in 32 bits.</li>
+          </ol>
+          <div class="code">rngA = <em>Random</em>(seed)
+rngB = <em>Random</em>(seed)
+<span class="k">// rngA.Next() == rngB.Next()</span>
+<span class="k">// ...forever, on any machine</span></div>
+        </div>
+        <div class="side-card"><div class="card-kicker">Watch for</div>
+          <ol class="steps"><li>Every generation from the same seed replays <b>exactly</b> — not "similar", identical.</li><li>Order matters: consume randomness in a fixed sequence or streams desync.</li></ol>
+          <div class="task"><b>TRY IT</b>Change the seed to your birth year, then RE-RUN. Share that number — anyone can rebuild your world bit-for-bit.</div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ MODERN ============ -->
+  <section class="method" id="modern">
+    <div class="method-head"><span class="method-num">MODERN</span><h2>How shipped games use it today</h2></div>
+    <p class="method-sub">Classic algorithms are still the engine room, but modern production wraps them in streaming, machine learning, hybrid authoring and solver-based tools. The demo below is the technique behind <b>No Man's Sky</b>'s 18 quintillion planets and <b>Minecraft</b>'s infinite worlds: nothing exists until you look at it, and everything is derivable from a seed.</p>
+    <div class="workspace">
+      <div class="stage">
+        <div class="stage-top"><div class="stage-label">MODERN / INFINITE CHUNK STREAMING · GENERATE-ON-VIEW</div><div class="live" data-live="chunks"><i></i><span>LIVE</span></div></div>
+        <div class="canvas-wrap"><canvas id="cv-chunks" width="576" height="384"></canvas></div>
+        <div class="controls">
+          <button data-demo="chunks" data-act="regen">↻ NEW SEED</button>
+          <button data-demo="chunks" data-act="reset">⌂ CENTRE</button>
+          <span class="ctl">SEED <input type="number" id="c-seed" value="42" data-demo="chunks" data-ctl="seed"></span>
+          <span class="stat" id="c-stat">chunk <b>0,0</b> · generated <b>0</b></span>
+        </div>
+      </div>
+      <aside class="side">
+        <div class="side-card"><div class="card-kicker">How it works</div>
+          <ol class="steps">
+            <li>The world is an infinite grid of chunks — <b>none are pre-generated</b>.</li>
+            <li>Drag to pan. Only chunks entering the viewport are built, from <code>hash(seed, chunkX, chunkZ)</code>.</li>
+            <li>Pan away and back: the world is regenerated <b>identically</b> from the same seed.</li>
+            <li>A real engine would also <b>evict</b> far chunks from memory — that's the streaming half.</li>
+          </ol>
+          <div class="code">chunk = Generate(
+  hash(seed, cx, cz),
+  <em>only if not cached</em>);
+evict chunks &gt; N away;</div>
+        </div>
+        <div class="side-card"><div class="card-kicker">Watch for</div>
+          <ol class="steps"><li>The generated counter only climbs for <b>new</b> chunks — revisiting is free.</li><li>Rivers and coasts continue seamlessly across chunk borders because noise is sampled in <b>world</b> space, not chunk space.</li></ol>
+          <div class="task"><b>TRY IT</b>Pan far, change the seed, pan back. Old coordinates, new world — the seed is the whole universe's identity.</div>
+        </div>
+      </aside>
+    </div>
+    <div class="modern-grid">
+      <div class="modern-card"><span class="tag">Streaming worlds</span><h3>Deterministic chunk generation</h3><p><b>No Man's Sky, Minecraft, Valheim.</b> The world is a pure function of <b>(seed, chunk coords)</b>. Chunks generate on demand and unload behind you, so an "infinite" world costs a finite memory budget. Edges stay seamless because noise is sampled in world space, and neighbour chunks are generated before borders are meshed.</p></div>
+      <div class="modern-card"><span class="tag">Machine learning</span><h3>Diffusion &amp; learned models</h3><p>Neural networks now join the toolbox: <b>diffusion models</b> synthesize textures and concept art from prompts, <b>GAN/autoencoder</b> research learns level layouts from examples (and "Neural WFC" learns tile rules instead of hand-authoring them). Current shipped use is mostly asset-pipeline assistance; runtime use is an active research frontier.</p></div>
+      <div class="modern-card"><span class="tag">Hybrid authoring</span><h3>Hand-made × generated</h3><p><b>Bad North</b> assembles WFC islands from artist-built house pieces; <b>Dwarf Fortress</b> simulates geology and history before you ever see the map; <b>Townscaper</b> relaxes user strokes into coherent towns. The modern pattern: artists author <i>pieces and rules</i>, the algorithm authors <i>arrangement</i> — and quality control stays human.</p></div>
+      <div class="modern-card"><span class="tag">Solvers &amp; grammars</span><h3>Constraint-based missions</h3><p>Beyond maps: <b>lock-and-key solvers</b> place keys and doors so dungeons are guaranteed completable, <b>graph grammars</b> rewrite mission graphs (this folder's <i>Desert Outpost</i> camp uses one on top of WFC), and <b>answer-set programming</b> generates levels that provably satisfy design rules (used in research and by <b>SIGGRAPH</b>-featured tools like Tanagra).</p></div>
+      <div class="modern-card"><span class="tag">Tooling</span><h3>Procgen as an artist tool</h3><p><b>Houdini</b>, <b>Unity Terrain Tools</b> and <b>Unreal's PCG framework</b> expose the same algorithms as node graphs designers tweak by hand — erosion, scattering, rule-based placement — then bake to assets. Procgen has shifted from "only at runtime" to "authoring-time accelerator" for most AAA environments.</p></div>
+      <div class="modern-card"><span class="tag">Perception</span><h3>Generated ≠ soulless</h3><p>The craft is in <b>constraints</b>: grammar, style rules, curve editors, and post-passes that test connectivity, pacing and sightlines before showing content to a player. The generator proposes; the rules dispose. Every method above is a way of writing those rules down.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ UNITY LAB ============ -->
+  <section class="method" id="unity">
+    <div class="method-head"><span class="method-num">UNITY LAB</span><h2>Try every method in Unity</h2></div>
+    <p class="method-sub"><code>ProceduralGenLab.cs</code> in this folder implements all ten methods as one commented script. Drop it on any object with a <b>Renderer</b> (a Quad is perfect), press Play, and switch methods with the number keys. Each method is a <code>#region</code> with the same logic you watched above — plus <code>// CHALLENGE</code> comments for you to extend.</p>
+    <div class="workspace">
+      <div class="stage" style="padding:18px">
+        <ol class="steps">
+          <li>Create a Quad (GameObject → 3D Object → Quad) and drag <code>ProceduralGenLab.cs</code> onto it.</li>
+          <li>Press Play. Keys <b>1–0</b> switch method, <b>R</b> regenerates, <b>[</b> and <b>]</b> change the seed — check the Console for the current method and seed.</li>
+          <li>Set the <b>Seed</b> field in the Inspector, exit and re-enter Play mode: identical output. That's method 10 applied to everything else.</li>
+          <li>Work through the <code>// CHALLENGE</code> comments: add octaves, tune the CA threshold, make the drunkard dig rooms, add backtracking to WFC…</li>
+          <li>Bonus: replace the texture output with a Terrain heightmap (<code>Terrain.activeTerrain.terrainData.SetHeights</code>) and watch method 01 carve real 3D ground.</li>
+        </ol>
+        <a class="lablink" href="ProceduralGenLab.cs" download>↓ DOWNLOAD ProceduralGenLab.cs</a>
+      </div>
+      <aside class="side">
+        <div class="side-card"><div class="card-kicker">Script map</div>
+          <ol class="steps">
+            <li><code>1</code> FBM noise terrain</li><li><code>2</code> Cellular automata caves</li><li><code>3</code> Voronoi regions</li><li><code>4</code> Hydraulic erosion</li><li><code>5</code> Drunkard's walk</li><li><code>6</code> BSP dungeon</li><li><code>7</code> Wave function collapse</li><li><code>8</code> L-system plant</li><li><code>9</code> Dijkstra / flood fill</li><li><code>0</code> Seeded twin worlds</li>
+          </ol>
+        </div>
+        <div class="side-card"><div class="card-kicker">Assessment links</div>
+          <ol class="steps"><li>Document one method: rules in, artifacts out, with screenshots of two seeds.</li><li>Compare two methods for the same brief (e.g. caves: CA vs drunkard).</li><li>Reflect: where does authorship sit — in the rules or the seed?</li></ol>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <footer><span>PROCEDURAL GENERATION / METHODS LAB</span><span>OFFLINE-READY · CANVAS 2D · NO DEPENDENCIES</span></footer>
+</main>
+
+<script>
+(() => {
+"use strict";
+// ---------- shared utilities ----------
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hash2(x,y,seed){let h=(seed|0)^Math.imul(x|0,374761393)^Math.imul(y|0,668265263);h=Math.imul(h^(h>>>13),1274126177);h^=h>>>16;return(h>>>0)/4294967296}
+function valueNoise(x,y,seed){const x0=Math.floor(x),y0=Math.floor(y),fx=x-x0,fy=y-y0,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy);const n00=hash2(x0,y0,seed),n10=hash2(x0+1,y0,seed),n01=hash2(x0,y0+1,seed),n11=hash2(x0+1,y0+1,seed);return(n00*(1-sx)+n10*sx)*(1-sy)+(n01*(1-sx)+n11*sx)*sy}
+function fbm(x,y,seed,oct,pers){let a=1,f=1,s=0,n=0;for(let i=0;i<oct;i++){s+=a*valueNoise(x*f,y*f,seed+i*101);n+=a;a*=pers;f*=2}return s/n}
+function terrainColor(t){ // t in 0..1 -> rgb string
+  const stops=[[0,[38,72,102]],[0.28,[52,104,132]],[0.34,[196,182,134]],[0.42,[74,124,58]],[0.58,[96,142,64]],[0.70,[128,116,92]],[0.80,[148,140,132]],[0.9,[230,232,238]]];
+  for(let i=1;i<stops.length;i++){if(t<=stops[i][0]){const[a,ca]=stops[i-1],[b,cb]=stops[i],k=(t-a)/(b-a);return`rgb(${ca.map((v,j)=>Math.round(v+(cb[j]-v)*k)).join(",")})`}}
+  return"rgb(230,232,238)";
+}
+function ctx2d(id){const c=document.getElementById(id);return c.getContext("2d")}
+function liveLabel(name,playing){const el=document.querySelector(`[data-live="${name}"]`);if(el){el.classList.toggle("paused",!playing);el.querySelector("span").textContent=playing?"LIVE":"PAUSED"}}
+// generic demo runner
+const demos={};
+function makeDemo(name,cvId,api){ // api:{reset,step,draw,fps?}
+  const demo={api,playing:false,raf:0,
+    loop(){if(!demo.playing)return;api.step();api.draw();demo.raf=requestAnimationFrame(demo.loop)},
+    play(){demo.playing=true;liveLabel(name,true);cancelAnimationFrame(demo.raf);demo.raf=requestAnimationFrame(demo.loop)},
+    pause(){demo.playing=false;liveLabel(name,false);cancelAnimationFrame(demo.raf)},
+    step(){api.step();api.draw()},
+    draw(){api.draw()},
+    regen(){demo.pause();api.reset();api.draw()},
+    reset(){demo.pause();api.reset&&api.reset();api.draw()}
+  };
+  demos[name]=demo;return demo;
+}
+document.querySelectorAll("[data-demo]").forEach(el=>{
+  el.addEventListener("click",e=>{
+    const name=el.dataset.demo,act=el.dataset.act,d=demos[name];if(!d)return;
+    if(act==="play"){d.playing?d.pause():d.play()}
+    else if(d[act])d[act]();
+    e.preventDefault();
+  });
+  if(el.dataset.ctl){el.addEventListener("input",()=>{const d=demos[el.dataset.demo];if(d&&d.api.ctl)d.api.ctl(el.dataset.ctl);d.draw()});el.addEventListener("change",()=>{const d=demos[el.dataset.demo];if(d&&d.api.ctl)d.api.ctl(el.dataset.ctl);d.draw()})}
+});
+
+// ---------- 01 NOISE ----------
+{
+  const ctx=ctx2d("cv-noise"),GW=96,GH=64,CELL=6;
+  const ctl={oct:4,scale:30,pers:.5,seed:1337};
+  let octShown=1;
+  const api={
+    reset(){octShown=1},
+    ctl(k,el){if(k==="oct")ctl.oct=+el.value;if(k==="scale")ctl.scale=+el.value;if(k==="pers")ctl.pers=+el.value/100},
+    step(){octShown=Math.min(ctl.oct,octShown+1);document.getElementById("n-stat").innerHTML=`octave <b>${Math.min(octShown,ctl.oct)}/${ctl.oct}</b>`;if(octShown>=ctl.oct&&demos.noise.playing)demos.noise.pause();},
+    draw(){
+      const f=ctl.scale/24;
+      for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){
+        const t=fbm(x/24*f,y/24*f,ctl.seed,Math.min(octShown,ctl.oct),ctl.pers);
+        ctx.fillStyle=terrainColor(t);ctx.fillRect(x*CELL,y*CELL,CELL,CELL);
+      }
+      // cross-section showing octave contributions
+      const sliceY=GH/2|0,base=384-8;
+      ctx.fillStyle="rgba(16,19,17,.82)";ctx.fillRect(0,290,576,94);
+      for(let o=0;o<Math.min(octShown,ctl.oct);o++){
+        ctx.strokeStyle=["#72d9ce","#c5f36a","#ffad70","#ff7272","#b9a0ff","#7fd0ff"][o%6];ctx.lineWidth=1;ctx.beginPath();
+        for(let px=0;px<=576;px+=3){const x=px/CELL;const v=valueNoise(x/24*f*(1<<o),sliceY/24*f*(1<<o),ctl.seed+o*101);const yy=352-v*46-o*2;px===0?ctx.moveTo(px,yy):ctx.lineTo(px,yy)}
+        ctx.stroke();
+      }
+      ctx.fillStyle="#9aa79b";ctx.font="9px ui-monospace,monospace";ctx.fillText("OCTAVE CONTRIBUTIONS ALONG ONE SCANLINE",10,304);
+      document.getElementById("n-stat").innerHTML=`octave <b>${Math.min(octShown,ctl.oct)}/${ctl.oct}</b>`;
+    }
+  };
+  makeDemo("noise","cv-noise",api);api.reset();api.draw();
+}
+
+// ---------- 02 CELLULAR AUTOMATA ----------
+{
+  const ctx=ctx2d("cv-ca"),GW=96,GH=64,CELL=6;let grid,iter,rng;
+  function init(){rng=mulberry32(0xCAFE+Math.floor(Math.random()*1e9));grid=new Uint8Array(GW*GH);for(let y=0;y<GH;y++)for(let x=0;x<GW;x++)grid[y*GW+x]=(x===0||y===0||x===GW-1||y===GH-1)?1:(rng()<0.45?1:0);iter=0;stat()}
+  function stat(){document.getElementById("ca-stat").innerHTML=`iteration <b>${iter}</b>`}
+  const api={
+    reset:init,
+    step(){
+      const next=new Uint8Array(GW*GH);
+      for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){
+        if(x===0||y===0||x===GW-1||y===GH-1){next[y*GW+x]=1;continue}
+        let n=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;if(grid[(y+dy)*GW+(x+dx)])n++}
+        next[y*GW+x]=n>=5?1:0;
+      }
+      grid=next;iter++;stat();
+      if(iter>=6)api.pause&&demos.ca&&demos.ca.playing&&demos.ca.pause();
+    },
+    draw(){
+      for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){
+        ctx.fillStyle=grid[y*GW+x]?"#5c4a38":"#c9d6c0";ctx.fillRect(x*CELL,y*CELL,CELL,CELL);
+      }
+    }
+  };
+  makeDemo("ca","cv-ca",api);init();api.draw();
+}
+
+// ---------- 03 VORONOI ----------
+{
+  const ctx=ctx2d("cv-voronoi"),GW=96,GH=64,CELL=6;let owner,frontier,seeds,wave,rng,nSeeds=26;
+  function init(){rng=mulberry32(0x30D0+Math.floor(Math.random()*1e9));owner=new Int16Array(GW*GH).fill(-1);frontier=[];seeds=[];
+    for(let i=0;i<nSeeds;i++){const x=1+Math.floor(rng()*(GW-2)),y=1+Math.floor(rng()*(GH-2));seeds.push([x,y,i]);owner[y*GW+x]=i;frontier.push([x,y])}
+    wave=0;stat()}
+  function stat(){document.getElementById("v-stat").innerHTML=`wave <b>${wave}</b>`}
+  const cols=Array.from({length:64},(_,i)=>`hsl(${(i*47)%360} 42% ${34+(i%3)*8}%`);
+  const api={
+    reset:init,
+    ctl(k,el){if(k==="n"){nSeeds=+el.value;init()}},
+    step(){
+      if(!frontier.length)return;
+      const next=[];
+      for(const[x,y]of frontier)for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){
+        const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=GW||ny>=GH)continue;const i=ny*GW+nx;
+        if(owner[i]===-1){owner[i]=owner[y*GW+x];next.push([nx,ny])}
+      }
+      frontier=next;wave++;stat();
+      if(!frontier.length&&demos.voronoi.playing)demos.voronoi.pause();
+    },
+    draw(){
+      for(let i=0;i<GW*GH;i++)ctx.fillStyle=owner[i]<0?"#141815":cols[owner[i]%64],ctx.fillRect((i%GW)*CELL,(i/GW|0)*CELL,CELL,CELL);
+      if(frontier.length){ctx.fillStyle="#c5f36a";for(const[x,y]of frontier)ctx.fillRect(x*CELL+2,y*CELL+2,2,2)}
+      for(const[x,y,i]of seeds){ctx.fillStyle="#101311";ctx.beginPath();ctx.arc(x*CELL+3,y*CELL+3,2.6,0,7);ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=1;ctx.stroke()}
+      // draw borders
+      ctx.fillStyle="rgba(16,19,17,.55)";
+      for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const o=owner[y*GW+x];if(o<0)continue;
+        if((x+1<GW&&owner[y*GW+x+1]!==o&&owner[y*GW+x+1]>=0)||(y+1<GH&&owner[(y+1)*GW+x]!==o&&owner[(y+1)*GW+x]>=0))ctx.fillRect(x*CELL+CELL-2,y*CELL,2,CELL);}
+    }
+  };
+  makeDemo("voronoi","cv-voronoi",api);init();for(let i=0;i<6;i++)api.step();api.draw();
+}
+
+// ---------- 04 EROSION ----------
+{
+  const ctx=ctx2d("cv-erosion"),GW=128,GH=96,CELL=4.5;let h,drops,rng;
+  const seedNoise=()=>{h=new Float32Array(GW*GH);let mn=9,mx=-9;for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const v=fbm(x/34,y/34,0xE0CA,5,.5);h[y*GW+x]=v;if(v<mn)mn=v;if(v>mx)mx=v}for(let i=0;i<h.length;i++)h[i]=(h[i]-mn)/(mx-mn)};
+  function init(){seedNoise();drops=0;stat()}
+  function stat(){document.getElementById("e-stat").innerHTML=`droplets <b>${drops}</b>`}
+  function erodeOne(){
+    let x=1+Math.floor(rng()*(GW-2)),y=1+Math.floor(rng()*(GH-2));
+    const path=[];
+    for(let s=0;s<48;s++){
+      let bx=-1,by=-1,bv=h[y*GW+x];
+      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+        if(!dx&&!dy)continue;const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=GW||ny>=GH)continue;
+        if(h[ny*GW+nx]<bv){bv=h[ny*GW+nx];bx=nx;by=ny}
+      }
+      if(bx<0){break}
+      const dh=h[y*GW+x]-bv,amt=Math.min(dh*0.45,0.05);
+      h[y*GW+x]-=amt;h[by*GW+bx]+=amt*0.5;
+      path.push([x,y]);x=bx;y=by;
+    }
+    drops++;return path;
+  }
+  let trace=[];
+  const api={
+    reset:init,
+    ctl(k,el){},
+    step(){const n=+document.getElementById("e-n").value;trace=[];for(let i=0;i<n;i++){const p=erodeOne();if(i===n-1)trace=p}stat()},
+    draw(){
+      for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){ctx.fillStyle=terrainColor(Math.max(0,Math.min(1,h[y*GW+x])));ctx.fillRect(x*CELL,y*CELL,CELL+0.5,CELL+0.5)}
+      if(trace.length){ctx.strokeStyle="rgba(197,243,106,.9)";ctx.lineWidth=1.4;ctx.beginPath();trace.forEach(([x,y],i)=>{const px=x*CELL+CELL/2,py=y*CELL+CELL/2;i?ctx.lineTo(px,py):ctx.moveTo(px,py)});ctx.stroke()}
+    }
+  };
+  makeDemo("erosion","cv-erosion",api);rng=mulberry32(42);init();api.draw();
+}
+
+// ---------- 05 RANDOM WALK ----------
+{
+  const ctx=ctx2d("cv-walk"),GW=96,GH=64,CELL=6;let map,ax,ay,dirx,diry,steps,carved,rng,drift=.55;
+  function init(){rng=mulberry32(0x5AEE+Math.floor(Math.random()*1e9));map=new Uint8Array(GW*GH);ax=GW>>1;ay=GH>>1;map[ay*GW+ax]=1;steps=0;carved=1;pickDir();stat()}
+  function pickDir(){const d=[[1,0],[-1,0],[0,1],[0,-1]];if(rng()<drift&&dirx!==undefined)return;[dirx,diry]=d[Math.floor(rng()*4)]}
+  function stat(){document.getElementById("w-stat").innerHTML=`carved <b>${(100*carved/(GW*GH)).toFixed(1)}%</b>`}
+  const api={
+    reset:init,
+    ctl(k,el){if(k==="drift")drift=+el.value/100},
+    step(){
+      for(let i=0;i<6;i++){
+        pickDir();const nx=ax+dirx,ny=ay+diry;
+        if(nx<1||ny<1||nx>=GW-1||ny>=GH-1){pickDir();continue}
+        ax=nx;ay=ny;if(!map[ay*GW+ax]){map[ay*GW+ax]=1;carved++}
+        steps++;
+        if(carved/(GW*GH)>0.42){if(demos.walk.playing)demos.walk.pause();break}
+      }
+      stat();
+    },
+    draw(){
+      for(let i=0;i<GW*GH;i++){ctx.fillStyle=map[i]?"#c9d6c0":"#241f19";ctx.fillRect((i%GW)*CELL,(i/GW|0)*CELL,CELL,CELL)}
+      ctx.fillStyle="#c5f36a";ctx.fillRect(ax*CELL+1,ay*CELL+1,CELL-2,CELL-2);
+      ctx.strokeStyle="rgba(197,243,106,.5)";ctx.beginPath();ctx.arc(ax*CELL+CELL/2,ay*CELL+CELL/2,CELL,0,7);ctx.stroke();
+    }
+  };
+  makeDemo("walk","cv-walk",api);init();api.draw();
+}
+
+// ---------- 06 BSP ----------
+{
+  const ctx=ctx2d("cv-bsp"),GW=96,GH=64,CELL=6;let leaves,lines,rooms,grid,phase,rng;
+  function init(){rng=mulberry32(0xB5A+Math.floor(Math.random()*1e9));leaves=[{x:0,y:0,w:GW,h:GH,d:0}];lines=[];rooms=[];grid=new Uint8Array(GW*GH);phase="splitting";stat()}
+  function stat(){document.getElementById("b-stat").innerHTML=`phase <b>${phase}</b>`}
+  function doSplit(){
+    const i=leaves.findIndex(l=>l.w>=16&&l.h>=16&&l.d<4);
+    if(i<0)return false;
+    const l=leaves.splice(i,1)[0];
+    const vert=l.w>l.h, len=vert?l.w:l.h;
+    const cut=Math.round(len*(0.35+rng()*0.3));
+    if(vert){lines.push([l.x+cut,l.y,l.x+cut,l.y+l.h]);leaves.push({x:l.x,y:l.y,w:cut,h:l.h,d:l.d+1},{x:l.x+cut,y:l.y,w:l.w-cut,h:l.h,d:l.d+1})}
+    else{lines.push([l.x,l.y+cut,l.x+l.w,l.y+cut]);leaves.push({x:l.x,y:l.y,w:l.w,h:cut,d:l.d+1},{x:l.x,y:l.y+cut,w:l.w,h:l.h-cut,d:l.d+1})}
+    return true;
+  }
+  function makeRooms(){
+    for(const l of leaves){
+      const rw=6+Math.floor(rng()*(l.w-8)),rh=4+Math.floor(rng()*(l.h-6));
+      const rx=l.x+1+Math.floor(rng()*(l.w-rw-2)),ry=l.y+1+Math.floor(rng()*(l.h-rh-2));
+      rooms.push({x:rx,y:ry,w:rw,h:rh,leaf:l,d:l.d});
+    }
+    rooms.sort((a,b)=>a.d-b.d);
+  }
+  function carveRect(x0,y0,w,h){for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++)grid[y*GW+x]=1}
+  function carveH(x0,x1,y){for(let x=Math.min(x0,x1);x<=Math.max(x0,x1);x++)grid[y*GW+x]=1}
+  function carveV(y0,y1,x){for(let y=Math.min(y0,y1);y<=Math.max(y0,y1);y++)grid[y*GW+x]=1}
+  let roomIdx=0;
+  function carveAll(){for(const r of rooms)carveRect(r.x,r.y,r.w,r.h)}
+  const api={
+    reset(){init();roomIdx=0},
+    step(){
+      if(phase==="splitting"){
+        if(!doSplit()){makeRooms();phase="rooms";carveAll();stat();return}
+      }else if(phase==="rooms"){phase="corridors";roomIdx=1;stat()}
+      else if(phase==="corridors"){
+        if(roomIdx<rooms.length){
+          const r=rooms[roomIdx],p=rooms[roomIdx-1];
+          const c1=[p.x+(p.w>>1),p.y+(p.h>>1)],c2=[r.x+(r.w>>1),r.y+(r.h>>1)];
+          carveRect(c1[0]-1,c1[1]-1,3,3);
+          if(rng()<0.5){carveH(c1[0],c2[0],c1[1]);carveV(c1[1],c2[1],c2[0])}
+          else{carveV(c1[1],c2[1],c1[0]);carveH(c1[0],c2[0],c2[1])}
+          roomIdx++;
+        }else if(demos.bsp.playing)demos.bsp.pause();
+      }
+      stat();
+    },
+    draw(){
+      for(let i=0;i<GW*GH;i++){ctx.fillStyle=grid[i]?"#c9d6c0":"#1c211d";ctx.fillRect((i%GW)*CELL,(i/GW|0)*CELL,CELL,CELL)}
+      if(phase==="splitting"||phase==="rooms"){
+        ctx.strokeStyle="#72d9ce";ctx.lineWidth=1.5;ctx.setLineDash([4,3]);
+        for(const[x0,y0,x1,y1]of lines){ctx.beginPath();ctx.moveTo(x0*CELL,y0*CELL);ctx.lineTo(x1*CELL,y1*CELL);ctx.stroke()}
+        ctx.setLineDash([]);
+      }
+      if(phase!=="splitting"){ctx.fillStyle="#c5f36a";for(const r of rooms)ctx.fillRect(r.x*CELL,r.y*CELL,r.w*CELL,r.h*CELL);ctx.strokeStyle="#101311";ctx.lineWidth=1;for(const r of rooms)ctx.strokeRect(r.x*CELL+.5,r.y*CELL+.5,r.w*CELL-1,r.h*CELL-1)}
+      if(phase==="corridors"&&roomIdx<rooms.length){const r=rooms[roomIdx];ctx.fillStyle="#ffad70";ctx.fillRect(r.x*CELL,r.y*CELL,r.w*CELL,r.h*CELL)}
+    }
+  };
+  makeDemo("bsp","cv-bsp",api);init();api.draw();
+}
+
+// ---------- 07 WFC ----------
+{
+  const ctx=ctx2d("cv-wfc"),GW=36,GH=24,CELL=16;
+  const T=[
+    {n:"water", e:[0,0,0,0], w:3,  c:"#3b6d8f"},
+    {n:"grass", e:[1,1,1,1], w:4,  c:"#5f8a3a"},
+    {n:"roadH", e:[1,2,1,2], w:1.4,c:"#8a7a5a"},
+    {n:"roadV", e:[2,1,2,1], w:1.4,c:"#8a7a5a"},
+    {n:"cross", e:[2,2,2,2], w:0.5,c:"#8a7a5a"},
+    {n:"endN",  e:[2,1,1,1], w:0.6,c:"#8a7a5a"},
+    {n:"endE",  e:[1,2,1,1], w:0.6,c:"#8a7a5a"},
+    {n:"endS",  e:[1,1,2,1], w:0.6,c:"#8a7a5a"},
+    {n:"endW",  e:[1,1,1,2], w:0.6,c:"#8a7a5a"},
+    {n:"brH",   e:[0,2,0,2], w:0.4,c:"#8a7a5a"},
+    {n:"brV",   e:[2,0,2,0], w:0.4,c:"#8a7a5a"},
+    {n:"sand",  e:[0,0,1,1], w:0.2,c:"#c4b686"},
+    {n:"sand2", e:[1,1,0,0], w:0.2,c:"#c4b686"}
+  ];
+  // compat[t][side] = bitmask of neighbour tiles allowed on that side of tile t
+  const OPP=[2,3,0,1]; // N,E,S,W -> opposite
+  const compat=T.map(t=>[0,0,0,0]);
+  for(let t=0;t<T.length;t++)for(let s=0;s<4;s++)for(let u=0;u<T.length;u++)if(T[u].e[OPP[s]]===T[t].e[s])compat[t][s]|=1<<u;
+  let allowed,fixed,rng,totalW;
+  function init(){rng=mulberry32(0x3FCE+Math.floor(Math.random()*1e9));const N=GW*GH;allowed=new Array(N);fixed=new Int8Array(N).fill(-1);const all=(1<<T.length)-1;allowed.fill(all);totalW=T.reduce((s,t)=>s+t.w,0)}
+  const DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
+  function propagate(startIdx){
+    const q=[startIdx];
+    while(q.length){
+      const i=q.pop(),x=i%GW,y=i/GW|0;
+      for(let s=0;s<4;s++){
+        const nx=x+DIRS[s][0],ny=y+DIRS[s][1];
+        if(nx<0||ny<0||nx>=GW||ny>=GH)continue;
+        const ni=ny*GW+nx;
+        let ok=0;
+        for(let t=0;t<T.length;t++)if(allowed[i]>>t&1)ok|=compat[t][s];
+      if(allowed[ni]&~ok){allowed[ni]&=ok;q.push(ni)}
+      }
+    }
+  }
+  function entropyCount(m){let c=0;while(m){c+=m&1;m>>>=1}return c}
+  const api={
+    reset:init,
+    ctl(){},
+    step(){
+      // find lowest-entropy uncollapsed cell
+      let best=-1,bestC=99,anyZero=false;
+      for(let i=0;i<GW*GH;i++){
+        if(fixed[i]!==-1)continue;
+        const c=entropyCount(allowed[i]);
+        if(c===0){anyZero=true;break}
+        if(c===1){ // forced by propagation — commit it and spread the news
+          for(let t=0;t<T.length;t++)if(allowed[i]>>t&1){fixed[i]=t;break}
+          propagate(i);
+          return;
+        }
+        if(c<bestC&&c>1){bestC=c;best=i}
+      }
+      if(anyZero){ // contradiction -> restart
+        if(demos.wfc.playing){demos.wfc.pause()}
+        document.getElementById("wfc-stat").innerHTML=`<span style="color:var(--red)">contradiction</span> — press REGEN`;
+        return;
+      }
+      if(best<0){if(demos.wfc.playing)demos.wfc.pause();document.getElementById("wfc-stat").innerHTML=`collapsed <b>100%</b>`;return}
+      // weighted pick among allowed
+      let sum=0;for(let t=0;t<T.length;t++)if(allowed[best]>>t&1)sum+=T[t].w;
+      let r=rng()*sum,pick=0;
+      for(let t=0;t<T.length;t++){if(allowed[best]>>t&1){r-=T[t].w;if(r<=0){pick=t;break}}}
+      allowed[best]=1<<pick;fixed[best]=pick;
+      propagate(best);
+      let done=0;for(let i=0;i<GW*GH;i++)if(fixed[i]!==-1)done++;
+      document.getElementById("wfc-stat").innerHTML=`collapsed <b>${Math.round(100*done/(GW*GH))}%</b>`;
+    },
+    draw(){
+      const showE=document.getElementById("wfc-entropy").checked;
+      ctx.fillStyle="#141815";ctx.fillRect(0,0,576,384);
+      for(let i=0;i<GW*GH;i++){
+        const x=(i%GW)*CELL,y=(i/GW|0)*CELL;
+        if(fixed[i]!==-1){
+          const t=T[fixed[i]];ctx.fillStyle=t.c;ctx.fillRect(x,y,CELL,CELL);
+          if(t.n.startsWith("road")||t.n==="cross"||t.n.startsWith("br")){
+            ctx.strokeStyle="#5b5040";ctx.lineWidth=5;ctx.beginPath();
+            if(t.e[0]===2){ctx.moveTo(x+CELL/2,y);ctx.lineTo(x+CELL/2,y+CELL/2)}
+            if(t.e[2]===2){ctx.moveTo(x+CELL/2,y+CELL/2);ctx.lineTo(x+CELL/2,y+CELL)}
+            if(t.e[1]===2){ctx.moveTo(x+CELL/2,y+CELL/2);ctx.lineTo(x+CELL,y+CELL/2)}
+            if(t.e[3]===2){ctx.moveTo(x,y+CELL/2);ctx.lineTo(x+CELL/2,y+CELL/2)}
+            ctx.stroke();
+          }
+        }else if(showE){
+          const c=entropyCount(allowed[i]);
+          ctx.fillStyle="#1a201b";ctx.fillRect(x,y,CELL,CELL);
+          ctx.fillStyle=c>=8?"#55605a":c>=5?"#ffad70":c>=2?"#c5f36a":"#ff7272";
+          for(let k=0;k<Math.min(c,6);k++)ctx.fillRect(x+3+(k%3)*5,y+4+((k/3)|0)*5,3,3);
+        }else{ctx.fillStyle="#1a201b";ctx.fillRect(x,y,CELL,CELL)}
+      }
+      if(fixed[0]===-1&&entropyCount(allowed[0])===0){}
+    }
+  };
+  makeDemo("wfc","cv-wfc",api);init();api.draw();
+}
+
+// ---------- 08 L-SYSTEMS ----------
+{
+  const ctx=ctx2d("cv-lsys");let segs,revealed,iter,stateStr,preset="plant";
+  const RULES={plant:{axiom:"F",rule:"FF-[-F+F+F]+[+F-F-F]",angle:22.5},
+               tree:{axiom:"F",rule:"F[+F]F[-F][F]",angle:25},
+               weed:{axiom:"F",rule:"F[+F][-F]F",angle:25}};
+  function rewrite(s){let out="";for(const ch of s)out+=ch==="F"?RULES[preset].rule:ch;return out}
+  function build(){ // turtle-walk the current string into line segments
+    const a=RULES[preset].angle*Math.PI/180;
+    let x=0,y=0,ang=-Math.PI/2;const stack=[];segs=[];
+    for(const ch of stateStr){
+      if(ch==="F"){const nx=x+Math.cos(ang),ny=y+Math.sin(ang);segs.push([x,y,nx,ny]);x=nx;y=ny}
+      else if(ch==="+")ang+=a;else if(ch==="-")ang-=a;
+      else if(ch==="[")stack.push([x,y,ang]);else if(ch==="]")[x,y,ang]=stack.pop();
+    }
+    revealed=0;
+    stat();
+  }
+  function stat(){document.getElementById("l-stat").innerHTML=`iteration <b>${iter}</b> · <b>${stateStr.length}</b> symbols`}
+  function resetAll(){stateStr=RULES[preset].axiom;iter=0;build()}
+  function fit(segs,W,H,pad){
+    let mnx=1e9,mny=1e9,mxx=-1e9,mxy=-1e9;
+    for(const s of segs){mnx=Math.min(mnx,s[0],s[2]);mxx=Math.max(mxx,s[0],s[2]);mny=Math.min(mny,s[1],s[3]);mxy=Math.max(mxy,s[1],s[3])}
+    const sc=Math.min((W-pad*2)/Math.max(1e-6,mxx-mnx),(H-pad*2)/Math.max(1e-6,mxy-mny));
+    return(s)=>[pad+(s[0]-mnx)*sc,pad+(s[1]-mny)*sc,pad+(s[2]-mnx)*sc,pad+(s[3]-mny)*sc];
+  }
+  const api={
+    reset(){revealed=segs.length},
+    ctl(k,el){if(k==="preset"){preset=el.value;resetAll();api.reset();api.draw()}},
+    step(){ // one rewrite, then the drawing reveals from the first segment
+      if(iter<4){stateStr=rewrite(stateStr);iter++;revealed=0;build()}else{revealed=segs.length}
+    },
+    draw(){
+      ctx.fillStyle="#141815";ctx.fillRect(0,0,576,384);
+      if(!segs.length)return;
+      const W=576,H=384,pad=24;
+      const f=fit(segs,W,H,pad);
+      const n=Math.min(revealed,segs.length);
+      for(let i=0;i<n;i++){
+        const s=segs[i],p=f(s);
+        ctx.strokeStyle=i<segs.length*0.34?"#8a6a44":"#5f8a3a";ctx.lineWidth=i<segs.length*0.12?3:1.4;
+        ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(p[2],p[3]);ctx.stroke();
+      }
+    }
+  };
+  // progressive reveal during play: wrap step so play reveals segments rather than rewriting
+  const baseStep=api.step;
+  api.step=function(){
+    if(demos.lsys.playing){
+      // play mode: reveal segments fast; when done, rewrite
+      if(revealed<segs.length){revealed=Math.min(segs.length,revealed+Math.max(4,segs.length/40|0))}
+      else{baseStep();if(iter>=4&&revealed>=segs.length)demos.lsys.pause()}
+    }else{baseStep();revealed=segs.length}
+  };
+  makeDemo("lsys","cv-lsys",api);
+  preset="plant";resetAll();api.reset();api.draw();
+}
+
+// ---------- 09 DIJKSTRA / FLOOD FILL ----------
+{
+  const ctx=ctx2d("cv-dij"),GW=96,GH=64,CELL=6;let grid,dist,frontier,distMax,reached,rng;
+  function genCave(){
+    let g=new Uint8Array(GW*GH);const r=mulberry32(0xD1AA+Math.floor(Math.random()*1e9));
+    for(let i=0;i<g.length;i++)g[i]=r()<0.45?1:0;
+    for(let it=0;it<5;it++){
+      const n=new Uint8Array(GW*GH);
+      for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){
+        let c=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=GW||ny>=GH)continue;c+=g[ny*GW+nx]}
+        n[y*GW+x]=(x===0||y===0||x===GW-1||y===GH-1)?1:(c>=5?1:0);
+      }
+      g=n;
+    }
+    return g;
+  }
+  function init(){grid=genCave();dist=new Int16Array(GW*GH).fill(-1);frontier=[];distMax=0;reached=0;totalFloor=0;
+    // source = floor cell nearest centre
+    let best=-1,bd=1e9;const cx=GW>>1,cy=GH>>1;
+    for(let y=1;y<GH-1;y++)for(let x=1;x<GW-1;x++)if(!grid[y*GW+x]){const d=(x-cx)*(x-cx)+(y-cy)*(y-cy);if(d<bd){bd=d;best=y*GW+x}}
+    if(best>=0){dist[best]=0;frontier.push(best)}
+    for(let i=0;i<GW*GH;i++)if(!grid[i])totalFloor++;
+    stat()}
+  function stat(){document.getElementById("d-stat").innerHTML=`reachable <b>${(100*reached/totalFloor).toFixed(0)}%</b>`}
+  let totalFloor=1;
+  const api={
+    reset:init,
+    step(){
+      if(!frontier.length){if(demos.dij.playing)demos.dij.pause();return}
+      const next=[];
+      for(const i of frontier){
+        const x=i%GW,y=i/GW|0;
+        for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){
+          const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=GW||ny>=GH)continue;
+          const ni=ny*GW+nx;
+          if(!grid[ni]&&dist[ni]===-1){dist[ni]=dist[i]+1;distMax=Math.max(distMax,dist[ni]);next.push(ni);reached++}
+        }
+      }
+      frontier=next;
+      if(!frontier.length&&demos.dij.playing)demos.dij.pause();
+      stat();
+    },
+    draw(){
+      for(let i=0;i<GW*GH;i++){
+        const x=(i%GW)*CELL,y=(i/GW|0)*CELL;
+        if(grid[i]){ctx.fillStyle="#241f19";ctx.fillRect(x,y,CELL,CELL)}
+        else if(dist[i]<0){ctx.fillStyle="#3a423c";ctx.fillRect(x,y,CELL,CELL)}
+        else{const t=dist[i]/Math.max(1,distMax);ctx.fillStyle=`hsl(${190-120*t} 55% ${52-18*t}%)`;ctx.fillRect(x,y,CELL,CELL)}
+      }
+      ctx.fillStyle="#c5f36a";for(const i of frontier){ctx.fillRect((i%GW)*CELL+2,(i/GW|0)*CELL+2,CELL-4,CELL-4)}
+    }
+  };
+  makeDemo("dij","cv-dij",api);
+  init();api.draw();
+}
+
+// ---------- 10 SEEDS ----------
+{
+  const ca=ctx2d("cv-seedA"),cb=ctx2d("cv-seedB"),GW=68,GH=48,CELL=4;
+  function drawMap(ctx2,seed){
+    for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){
+      const t=fbm(x/13,y/13,seed,4,.5);
+      ctx2.fillStyle=terrainColor(t);ctx2.fillRect(x*CELL,y*CELL,CELL,CELL);
+    }
+  }
+  function currentSeed(){return parseInt(document.getElementById("s-val").value||"1337",10)||0}
+  const api={
+    reset(){},
+    ctl(){api.step()},
+    step(){const s=currentSeed();drawMap(ca,s);drawMap(cb,s);document.getElementById("s-stat").innerHTML=`maps <b>identical</b> · seed ${s}`},
+    draw(){api.step()},
+    regen(){const s=Math.floor(Math.random()*99999);document.getElementById("s-val").value=s;api.step()}
+  };
+  makeDemo("seed","cv-seedA",api);api.draw();
+}
+
+// ---------- MODERN: CHUNK STREAMING ----------
+{
+  const ctx=ctx2d("cv-chunks");const CS=8,CELLpx=9,CH=CS*CELLpx; // 72px chunks
+  const VW=576,VH=384;let seed=42,ox=0,oy=0,camX=0,camY=0,cache=new Map(),genCount=0,drag=null;
+  function chunkKey(cx,cy){return cx+","+cy}
+  function genChunk(cx,cy){
+    const data=new Uint8Array(CS*CS);
+    for(let y=0;y<CS;y++)for(let x=0;x<CS;x++){
+      const wx=cx*CS+x,wy=cy*CS+y;
+      const t=fbm(wx/14,wy/14,seed,4,.5);
+      data[y*CS+x]=t<0.34?0:t<0.42?1:t<0.68?2:t<0.8?3:4; // water sand grass rock snow
+    }
+    return data;
+  }
+  function getChunk(cx,cy){
+    const k=chunkKey(cx,cy);
+    if(cache.has(k))return cache.get(k);
+    const d=genChunk(cx,cy);cache.set(k,d);genCount++;
+    if(cache.size>400){const first=cache.keys().next().value;cache.delete(first)}
+    return d;
+  }
+  const COL=["#3b6d8f","#c4b686","#5f8a3a","#8b8378","#e8ecef"];
+  function draw(){
+    ctx.fillStyle="#101311";ctx.fillRect(0,0,VW,VH);
+    const c0x=Math.floor(camX/CH),c0y=Math.floor(camY/CH);
+    for(let cy=c0y;cy<=c0y+Math.ceil(VH/CH);cy++)for(let cx=c0x;cx<=c0x+Math.ceil(VW/CH);cx++){
+      getChunk(cx,cy);
+      const sx=cx*CH-camX,sy=cy*CH-camY;
+      const d=cache.get(chunkKey(cx,cy));
+      for(let y=0;y<CS;y++)for(let x=0;x<CS;x++){ctx.fillStyle=COL[d[y*CS+x]];ctx.fillRect(sx+x*CELLpx,sy+y*CELLpx,CELLpx,CELLpx)}
+      ctx.strokeStyle="rgba(197,243,106,.14)";ctx.lineWidth=1;ctx.strokeRect(sx+.5,sy+.5,CH,CH);
+    }
+    document.getElementById("c-stat").innerHTML=`chunk <b>${Math.round(camX/CH)},${Math.round(camY/CH)}</b> · generated <b>${genCount}</b>`;
+  }
+  const cvEl=document.getElementById("cv-chunks");
+  function toWorld(e){const r=cvEl.getBoundingClientRect(),s=VW/r.width;return[(e.clientX-r.left)*s,(e.clientY-r.top)*s]}
+  cvEl.style.cursor="grab";cvEl.style.touchAction="none";
+  cvEl.addEventListener("pointerdown",e=>{drag=[...toWorld(e),camX,camY];cvEl.setPointerCapture(e.pointerId);cvEl.style.cursor="grabbing"});
+  cvEl.addEventListener("pointermove",e=>{if(!drag)return;const[x,y]=toWorld(e);camX=Math.round(drag[2]-(x-drag[0]));camY=Math.round(drag[3]-(y-drag[1]));draw()});
+  cvEl.addEventListener("pointerup",()=>{drag=null;cvEl.style.cursor="grab"});
+  const api={
+    reset(){camX=0;camY=0;cache.clear();genCount=0;draw()},
+    ctl(){seed=parseInt(document.getElementById("c-seed").value||"42",10)||0;cache.clear();genCount=0;draw()},
+    step(){},
+    draw(){draw()},
+    regen(){seed=parseInt(document.getElementById("c-seed").value||"42",10)||0;api.reset()}
+  };
+  makeDemo("chunks","cv-chunks",api);
+  seed=42;draw();
+}
+})();
+</script>
+</body>
+</html>
