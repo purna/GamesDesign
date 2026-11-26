@@ -109,6 +109,7 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding-top:16px;display
           <span class="ctl">OCTAVES <input type="range" id="n-oct" min="1" max="6" value="4" data-demo="noise" data-ctl="oct"></span>
           <span class="ctl">SCALE <input type="range" id="n-scale" min="10" max="90" value="30" data-demo="noise" data-ctl="scale"></span>
           <span class="ctl">PERSIST <input type="range" id="n-pers" min="20" max="75" value="50" data-demo="noise" data-ctl="pers"></span>
+          <span class="ctl">CONTRAST <input type="range" id="n-contrast" min="30" max="220" value="100" data-demo="noise" data-ctl="contrast"></span>
           <span class="stat" id="n-stat">octave <b>1/4</b></span>
         </div>
       </div>
@@ -140,12 +141,14 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding-top:16px;display
     <p class="method-sub">A grid where every cell updates from its neighbours' states. Start from random static, then apply one rule — <i>"become a wall if 5+ of your 8 neighbours are walls, else become floor"</i> — a few times, and organic cave systems emerge. The same idea smooths coastlines and grows coral-like structures.</p>
     <div class="workspace">
       <div class="stage">
-        <div class="stage-top"><div class="stage-label">02 / CAVE SMOOTHING · RULE: ≥5 NEIGHBOURS ⇒ WALL</div><div class="live" data-live="ca"><i></i><span>LIVE</span></div></div>
+        <div class="stage-top"><div class="stage-label">02 / CAVE SMOOTHING · RULE + FILL EDITABLE BELOW</div><div class="live" data-live="ca"><i></i><span>LIVE</span></div></div>
         <div class="canvas-wrap"><canvas id="cv-ca" width="576" height="384"></canvas></div>
         <div class="controls">
           <button class="primary" data-demo="ca" data-act="play">▶ PLAY</button>
           <button data-demo="ca" data-act="step">STEP →</button>
           <button data-demo="ca" data-act="regen">↻ REGEN</button>
+          <span class="ctl">FILL <input type="range" id="ca-fill" min="15" max="75" value="45" data-demo="ca" data-ctl="fill"></span>
+          <span class="ctl">RULE ≥ <input type="range" id="ca-rule" min="1" max="8" value="5" data-demo="ca" data-ctl="rule" style="width:54px"> WALL</span>
           <span class="stat" id="ca-stat">iteration <b>0</b></span>
         </div>
       </div>
@@ -154,7 +157,7 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding-top:16px;display
           <ol class="steps">
             <li>Fill the grid randomly: ~45% wall, with a solid border.</li>
             <li>Each iteration, count each cell's 8 neighbours.</li>
-            <li><code>neighbours ≥ 5 → wall</code>, otherwise → floor.</li>
+            <li><code>neighbours ≥ 5 → wall</code>, otherwise → floor. Both numbers are editable below — the rule <i>is</i> the parameter.</li>
             <li>After 4–5 iterations the static settles into smooth, connected caverns.</li>
           </ol>
           <div class="code">count = <em>sum of 8 neighbours</em>;
@@ -162,7 +165,7 @@ new = (count &gt;= 5) ? WALL : FLOOR;</div>
         </div>
         <div class="side-card"><div class="card-kicker">Watch for</div>
           <ol class="steps"><li>Step 1: pure salt-and-pepper noise.</li><li>Step 2–3: clumps merge, lone cells vanish.</li><li>Step 4+: stable caves — further steps change almost nothing.</li></ol>
-          <div class="task"><b>TRY IT</b>Regen a few seeds. Which ones produce a cave that is all floor or all wall? (Real generators check connectivity afterwards — see method 09.)</div>
+          <div class="task"><b>TRY IT</b>Set RULE ≥ 3 with a low FILL — the world floods solid. Rule ≥ 7 with high FILL — it erases itself. The rule decides whether walls grow or shrink; the fill decides where they start.</div>
         </div>
       </aside>
     </div>
@@ -181,6 +184,7 @@ new = (count &gt;= 5) ? WALL : FLOOR;</div>
           <button data-demo="voronoi" data-act="step">STEP →</button>
           <button data-demo="voronoi" data-act="regen">↻ REGEN</button>
           <span class="ctl">SEEDS <input type="range" id="v-n" min="6" max="60" value="26" data-demo="voronoi" data-ctl="n"></span>
+          <span class="ctl"><select id="v-edges" data-demo="voronoi" data-ctl="edges" style="background:var(--panel2);border:1px solid var(--line);color:var(--text);font:11px var(--mono);padding:6px 8px;border-radius:5px"><option value="crisp">EDGES: CRISP</option><option value="organic">EDGES: ORGANIC</option></select></span>
           <span class="stat" id="v-stat">wave <b>0</b></span>
         </div>
       </div>
@@ -196,7 +200,7 @@ new = (count &gt;= 5) ? WALL : FLOOR;</div>
   owner = <em>argmin</em> dist(p, seed[i])</div>
         </div>
         <div class="side-card"><div class="card-kicker">Watch for</div>
-          <ol class="steps"><li>Fronts collide midway — borders freeze exactly where waves meet.</li><li>Crowded seeds make small cells; isolated seeds claim huge territory.</li></ol>
+          <ol class="steps"><li>Fronts collide midway — borders freeze exactly where waves meet.</li><li>Crowded seeds make small cells; isolated seeds claim huge territory.</li><li>Switch EDGES to ORGANIC and the majority filter wobbles the straight borders into coastline curves.</li></ol>
           <div class="task"><b>TRY IT</b>Set 6 seeds and compare cell sizes with 60. Where in a game would you want <i>unequal</i> regions? (Hint: weighted distance = weighted Voronoi.)</div>
         </div>
       </aside>
@@ -216,6 +220,8 @@ new = (count &gt;= 5) ? WALL : FLOOR;</div>
           <button data-demo="erosion" data-act="step">STEP →</button>
           <button data-demo="erosion" data-act="regen">↻ REGEN</button>
           <span class="ctl">DROPS/STEP <input type="range" id="e-n" min="5" max="80" value="25" data-demo="erosion" data-ctl="n"></span>
+          <span class="ctl">CARVE <input type="range" id="e-carve" min="10" max="150" value="100" data-demo="erosion" data-ctl="carve"></span>
+          <span class="ctl">LIFETIME <input type="range" id="e-life" min="8" max="120" value="48" data-demo="erosion" data-ctl="life"></span>
           <span class="stat" id="e-stat">droplets <b>0</b></span>
         </div>
       </div>
@@ -253,6 +259,8 @@ h[next] += <em>carve</em>(dh)/2; <span class="k">// deposit</span></div>
           <button data-demo="walk" data-act="step">STEP →</button>
           <button data-demo="walk" data-act="regen">↻ REGEN</button>
           <span class="ctl">DRIFT <input type="range" id="w-drift" min="0" max="90" value="55" data-demo="walk" data-ctl="drift"></span>
+          <span class="ctl">WALKERS <input type="range" id="w-n" min="1" max="5" value="1" data-demo="walk" data-ctl="n"></span>
+          <span class="ctl">BRUSH <input type="range" id="w-brush" min="1" max="4" value="1" data-demo="walk" data-ctl="brush"></span>
           <span class="stat" id="w-stat">carved <b>0%</b></span>
         </div>
       </div>
@@ -269,7 +277,7 @@ pos += dir;  map[pos] = FLOOR;</div>
         </div>
         <div class="side-card"><div class="card-kicker">Watch for</div>
           <ol class="steps"><li>Low drift: a tangled warren, going nowhere fast.</li><li>High drift: long confident tunnels with occasional turns.</li></ol>
-          <div class="task"><b>TRY IT</b>Compare drift 0 vs 90. Which feels like a cave, and which like a corridor dungeon? Same algorithm — one parameter apart.</div>
+          <div class="task"><b>TRY IT</b>Compare drift 0 vs 90, add walkers and a thick brush. Which feels like a warren, which like a corridor dungeon? Same algorithm — parameters apart.</div>
         </div>
       </aside>
     </div>
@@ -287,6 +295,8 @@ pos += dir;  map[pos] = FLOOR;</div>
           <button class="primary" data-demo="bsp" data-act="play">▶ PLAY</button>
           <button data-demo="bsp" data-act="step">STEP →</button>
           <button data-demo="bsp" data-act="regen">↻ REGEN</button>
+          <span class="ctl">DEPTH <input type="range" id="b-depth" min="2" max="5" value="4" data-demo="bsp" data-ctl="depth"></span>
+          <span class="ctl">MIN SIZE <input type="range" id="b-min" min="10" max="24" value="16" data-demo="bsp" data-ctl="min"></span>
           <span class="stat" id="b-stat">phase <b>splitting</b></span>
         </div>
       </div>
@@ -325,6 +335,9 @@ pos += dir;  map[pos] = FLOOR;</div>
           <button data-demo="wfc" data-act="step">STEP →</button>
           <button data-demo="wfc" data-act="regen">↻ REGEN</button>
           <span class="ctl"><input type="checkbox" id="wfc-entropy" data-demo="wfc" data-ctl="entropy" checked> ENTROPY VIEW</span>
+          <span class="ctl">WATER <input type="range" id="wf-w" min="0" max="8" value="1.5" step="0.5" data-demo="wfc" data-ctl="water" style="width:54px"></span>
+          <span class="ctl">GRASS <input type="range" id="wf-g" min="1" max="8" value="4" step="0.5" data-demo="wfc" data-ctl="grass" style="width:54px"></span>
+          <span class="ctl">ROADS <input type="range" id="wf-r" min="0.5" max="6" value="1.4" step="0.2" data-demo="wfc" data-ctl="road" style="width:54px"></span>
           <span class="stat" id="wfc-stat">collapsed <b>0%</b></span>
         </div>
       </div>
@@ -343,8 +356,8 @@ pos += dir;  map[pos] = FLOOR;</div>
   <em>propagate</em>(cell)  <span class="k">// prune neighbours</span></div>
         </div>
         <div class="side-card"><div class="card-kicker">Watch for</div>
-          <ol class="steps"><li>Grey dots = options remaining; fewer dots = lower entropy.</li><li>One collapse prunes neighbours, which prunes theirs — the wave spreads.</li><li>Look for bridges where a road crosses water.</li></ol>
-          <div class="task"><b>TRY IT</b>Turn ENTROPY VIEW off to see the map only. Then watch for a red contradiction cell — real solvers backtrack here instead of restarting.</div>
+          <ol class="steps"><li>Grey dots = options remaining; fewer dots = lower entropy.</li><li>One collapse prunes neighbours, which prunes theirs — the wave spreads.</li><li>Slide <b>WATER</b> up and the solver restarts into an ocean world; slide <b>ROADS</b> to 0 and roads vanish entirely.</li></ol>
+          <div class="task"><b>TRY IT</b>Turn ENTROPY VIEW off to see the map only. Contradictions now auto-restart (attempt counter) — real solvers backtrack instead.</div>
         </div>
       </aside>
     </div>
@@ -362,7 +375,10 @@ pos += dir;  map[pos] = FLOOR;</div>
           <button class="primary" data-demo="lsys" data-act="play">▶ PLAY</button>
           <button data-demo="lsys" data-act="step">STEP →</button>
           <button data-demo="lsys" data-act="regen">↻ REPLAY</button>
-          <select id="l-preset" data-demo="lsys" data-ctl="preset" style="background:var(--panel2);border:1px solid var(--line);color:var(--text);font:11px var(--mono);padding:6px 8px;border-radius:5px"><option value="plant">Plant (F→FF-[-F+F+F]+[+F-F-F])</option><option value="tree">Tree (F→F[+F]F[-F][F])</option><option value="weed">Weed (F→F[+F][-F]F)</option></select>
+          <select id="l-preset" data-demo="lsys" data-ctl="preset" style="background:var(--panel2);border:1px solid var(--line);color:var(--text);font:11px var(--mono);padding:6px 8px;border-radius:5px"><option value="plant">Plant</option><option value="tree">Tree</option><option value="weed">Weed</option><option value="custom">Custom…</option></select>
+          <span class="ctl">ANGLE <input type="range" id="l-angle" min="5" max="60" value="22" step="0.5" data-demo="lsys" data-ctl="angle" style="width:60px"></span>
+          <input type="text" id="l-axiom" value="F" data-demo="lsys" data-ctl="axiom" style="width:56px" title="Axiom (start string)">
+          <input type="text" id="l-rule" value="FF-[-F+F+F]+[+F-F-F]" data-demo="lsys" data-ctl="rule" style="width:190px;font-size:10px" title="Rewrite rule for F">
           <span class="stat" id="l-stat">iteration <b>0</b> · <b>1</b> symbol</span>
         </div>
       </div>
@@ -380,7 +396,7 @@ angle  = 22.5°</div>
         </div>
         <div class="side-card"><div class="card-kicker">Watch for</div>
           <ol class="steps"><li>Each STEP rewrites the string, then the drawing grows segment by segment.</li><li>Branches always sprout from the same relative angles — that's why it looks organic, not random.</li></ol>
-          <div class="task"><b>TRY IT</b>Switch presets and compare silhouettes. Imagine the turtle drawing roads instead of stems: <code>+</code> and <code>−</code> become city junctions.</div>
+          <div class="task"><b>TRY IT</b>Edit the rule text: try <code>F[+F]F[-F][F]</code> or invent your own. A one-character change rewrites the whole plant — that's why L-systems rule vegetation in games.</div>
         </div>
       </aside>
     </div>
@@ -398,6 +414,7 @@ angle  = 22.5°</div>
           <button class="primary" data-demo="dij" data-act="play">▶ PLAY</button>
           <button data-demo="dij" data-act="step">STEP →</button>
           <button data-demo="dij" data-act="regen">↻ REGEN</button>
+          <span class="ctl"><select id="d-links" data-demo="dij" data-ctl="links" style="background:var(--panel2);border:1px solid var(--line);color:var(--text);font:11px var(--mono);padding:6px 8px;border-radius:5px"><option value="4">4-WAY MOVEMENT</option><option value="8">8-WAY MOVEMENT</option></select></span>
           <span class="stat" id="d-stat">reachable <b>0%</b></span>
         </div>
       </div>
@@ -440,6 +457,7 @@ angle  = 22.5°</div>
           <button class="primary" data-demo="seed" data-act="regen">↻ NEW SEED</button>
           <button data-demo="seed" data-act="step">RE-RUN SAME SEED</button>
           <span class="ctl">SEED <input type="number" id="s-val" value="1337" data-demo="seed" data-ctl="seed"></span>
+          <span class="ctl"><input type="checkbox" id="s-link" data-demo="seed" data-ctl="link" checked> SAME SEED BOTH WORLDS</span>
           <span class="stat" id="s-stat">maps <b>identical</b></span>
         </div>
       </div>
@@ -476,6 +494,8 @@ rngB = <em>Random</em>(seed)
           <button data-demo="chunks" data-act="regen">↻ NEW SEED</button>
           <button data-demo="chunks" data-act="reset">⌂ CENTRE</button>
           <span class="ctl">SEED <input type="number" id="c-seed" value="42" data-demo="chunks" data-ctl="seed"></span>
+          <span class="ctl">SCALE <input type="range" id="c-scale" min="4" max="40" value="14" data-demo="chunks" data-ctl="scale"></span>
+          <span class="ctl">WATER <input type="range" id="c-water" min="15" max="50" value="34" data-demo="chunks" data-ctl="water"></span>
           <span class="stat" id="c-stat">chunk <b>0,0</b> · generated <b>0</b></span>
         </div>
       </div>
@@ -575,22 +595,23 @@ document.querySelectorAll("[data-demo]").forEach(el=>{
     else if(d[act])d[act]();
     e.preventDefault();
   });
-  if(el.dataset.ctl){el.addEventListener("input",()=>{const d=demos[el.dataset.demo];if(d&&d.api.ctl)d.api.ctl(el.dataset.ctl);d.draw()});el.addEventListener("change",()=>{const d=demos[el.dataset.demo];if(d&&d.api.ctl)d.api.ctl(el.dataset.ctl);d.draw()})}
+  if(el.dataset.ctl){const fire=()=>{const d=demos[el.dataset.demo];if(d&&d.api.ctl){d.api.ctl(el.dataset.ctl,el);d.draw()}};el.addEventListener("input",fire);el.addEventListener("change",fire)}
 });
 
 // ---------- 01 NOISE ----------
 {
   const ctx=ctx2d("cv-noise"),GW=96,GH=64,CELL=6;
-  const ctl={oct:4,scale:30,pers:.5,seed:1337};
+  const ctl={oct:4,scale:30,pers:.5,contrast:1,seed:1337};
   let octShown=1;
   const api={
-    reset(){octShown=1},
-    ctl(k,el){if(k==="oct")ctl.oct=+el.value;if(k==="scale")ctl.scale=+el.value;if(k==="pers")ctl.pers=+el.value/100},
+    reset(){octShown=1;ctl.seed=Math.floor(Math.random()*99999)}, // fresh world every REGEN
+    ctl(k,el){if(k==="oct")ctl.oct=+el.value;if(k==="scale")ctl.scale=+el.value;if(k==="pers")ctl.pers=+el.value/100;if(k==="contrast")ctl.contrast=+el.value/100},
     step(){octShown=Math.min(ctl.oct,octShown+1);document.getElementById("n-stat").innerHTML=`octave <b>${Math.min(octShown,ctl.oct)}/${ctl.oct}</b>`;if(octShown>=ctl.oct&&demos.noise.playing)demos.noise.pause();},
     draw(){
       const f=ctl.scale/24;
       for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){
-        const t=fbm(x/24*f,y/24*f,ctl.seed,Math.min(octShown,ctl.oct),ctl.pers);
+        let t=fbm(x/24*f,y/24*f,ctl.seed,Math.min(octShown,ctl.oct),ctl.pers);
+        t=Math.max(0,Math.min(1,.5+(t-.5)*ctl.contrast));
         ctx.fillStyle=terrainColor(t);ctx.fillRect(x*CELL,y*CELL,CELL,CELL);
       }
       // cross-section showing octave contributions
@@ -611,19 +632,22 @@ document.querySelectorAll("[data-demo]").forEach(el=>{
 // ---------- 02 CELLULAR AUTOMATA ----------
 {
   const ctx=ctx2d("cv-ca"),GW=96,GH=64,CELL=6;let grid,iter,rng;
-  function init(){rng=mulberry32(0xCAFE+Math.floor(Math.random()*1e9));grid=new Uint8Array(GW*GH);for(let y=0;y<GH;y++)for(let x=0;x<GW;x++)grid[y*GW+x]=(x===0||y===0||x===GW-1||y===GH-1)?1:(rng()<0.45?1:0);iter=0;stat()}
+  const ctl={fill:.45,rule:5};let baseSeed=0;
+  function rollSeed(){baseSeed=0xCAFE+Math.floor(Math.random()*1e9)}
+  function initGrid(){rng=mulberry32(baseSeed);grid=new Uint8Array(GW*GH);for(let y=0;y<GH;y++)for(let x=0;x<GW;x++)grid[y*GW+x]=(x===0||y===0||x===GW-1||y===GH-1)?1:(rng()<ctl.fill?1:0);iter=0;stat()}
   function stat(){document.getElementById("ca-stat").innerHTML=`iteration <b>${iter}</b>`}
   const api={
-    reset:init,
+    reset(){rollSeed();initGrid()},
+    ctl(k,el){if(k==="fill")ctl.fill=+el.value/100;if(k==="rule")ctl.rule=+el.value;initGrid()}, // re-run with same seed + new rule/fill
     step(){
       const next=new Uint8Array(GW*GH);
       for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){
         if(x===0||y===0||x===GW-1||y===GH-1){next[y*GW+x]=1;continue}
         let n=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;if(grid[(y+dy)*GW+(x+dx)])n++}
-        next[y*GW+x]=n>=5?1:0;
+        next[y*GW+x]=n>=ctl.rule?1:0;   // <- the editable rule
       }
       grid=next;iter++;stat();
-      if(iter>=6)api.pause&&demos.ca&&demos.ca.playing&&demos.ca.pause();
+      if(iter>=8&&demos.ca.playing)demos.ca.pause(); // settled — stop the clock
     },
     draw(){
       for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){
@@ -631,7 +655,7 @@ document.querySelectorAll("[data-demo]").forEach(el=>{
       }
     }
   };
-  makeDemo("ca","cv-ca",api);init();api.draw();
+  makeDemo("ca","cv-ca",api);rollSeed();initGrid();api.draw();
 }
 
 // ---------- 03 VORONOI ----------
@@ -639,12 +663,24 @@ document.querySelectorAll("[data-demo]").forEach(el=>{
   const ctx=ctx2d("cv-voronoi"),GW=96,GH=64,CELL=6;let owner,frontier,seeds,wave,rng,nSeeds=26;
   function init(){rng=mulberry32(0x30D0+Math.floor(Math.random()*1e9));owner=new Int16Array(GW*GH).fill(-1);frontier=[];seeds=[];
     for(let i=0;i<nSeeds;i++){const x=1+Math.floor(rng()*(GW-2)),y=1+Math.floor(rng()*(GH-2));seeds.push([x,y,i]);owner[y*GW+x]=i;frontier.push([x,y])}
-    wave=0;stat()}
+    wave=0;smoothed=false;stat()}
   function stat(){document.getElementById("v-stat").innerHTML=`wave <b>${wave}</b>`}
   const cols=Array.from({length:64},(_,i)=>`hsl(${(i*47)%360} 42% ${34+(i%3)*8}%`);
+  let edges="crisp",smoothed=false;
+  function smoothEdges(){ // majority filter: wobbling, coastline-like borders
+    for(let pass=0;pass<3;pass++){
+      const next=owner.slice();
+      for(let y=1;y<GH-1;y++)for(let x=1;x<GW-1;x++){
+        const tally={};let bestN=0,bestO=owner[y*GW+x];
+        for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const o=owner[(y+dy)*GW+(x+dx)];tally[o]=(tally[o]||0)+1;if(tally[o]>bestN){bestN=tally[o];bestO=o}}
+        if(bestN>=5)next[y*GW+x]=bestO;
+      }
+      owner=next;
+    }
+  }
   const api={
     reset:init,
-    ctl(k,el){if(k==="n"){nSeeds=+el.value;init()}},
+    ctl(k,el){if(k==="n"){nSeeds=+el.value;init()}if(k==="edges"){edges=el.value;init()}},
     step(){
       if(!frontier.length)return;
       const next=[];
@@ -653,7 +689,10 @@ document.querySelectorAll("[data-demo]").forEach(el=>{
         if(owner[i]===-1){owner[i]=owner[y*GW+x];next.push([nx,ny])}
       }
       frontier=next;wave++;stat();
-      if(!frontier.length&&demos.voronoi.playing)demos.voronoi.pause();
+      if(!frontier.length){
+        if(edges==="organic"&&!smoothed){smoothEdges();smoothed=true}
+        if(demos.voronoi.playing)demos.voronoi.pause();
+      }
     },
     draw(){
       for(let i=0;i<GW*GH;i++)ctx.fillStyle=owner[i]<0?"#141815":cols[owner[i]%64],ctx.fillRect((i%GW)*CELL,(i/GW|0)*CELL,CELL,CELL);
@@ -665,26 +704,26 @@ document.querySelectorAll("[data-demo]").forEach(el=>{
         if((x+1<GW&&owner[y*GW+x+1]!==o&&owner[y*GW+x+1]>=0)||(y+1<GH&&owner[(y+1)*GW+x]!==o&&owner[(y+1)*GW+x]>=0))ctx.fillRect(x*CELL+CELL-2,y*CELL,2,CELL);}
     }
   };
-  makeDemo("voronoi","cv-voronoi",api);init();for(let i=0;i<6;i++)api.step();api.draw();
-}
+  makeDemo("voronoi","cv-voronoi",api);init();for(let i=0;i<6;i++)api.step();api.draw();}
 
 // ---------- 04 EROSION ----------
 {
   const ctx=ctx2d("cv-erosion"),GW=128,GH=96,CELL=4.5;let h,drops,rng;
-  const seedNoise=()=>{h=new Float32Array(GW*GH);let mn=9,mx=-9;for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const v=fbm(x/34,y/34,0xE0CA,5,.5);h[y*GW+x]=v;if(v<mn)mn=v;if(v>mx)mx=v}for(let i=0;i<h.length;i++)h[i]=(h[i]-mn)/(mx-mn)};
+  const ctl={carve:1,life:48};
+  const seedNoise=()=>{h=new Float32Array(GW*GH);let mn=9,mx=-9;const s=Math.floor(Math.random()*99999);for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const v=fbm(x/34,y/34,s,5,.5);h[y*GW+x]=v;if(v<mn)mn=v;if(v>mx)mx=v}for(let i=0;i<h.length;i++)h[i]=(h[i]-mn)/(mx-mn)};
   function init(){seedNoise();drops=0;stat()}
   function stat(){document.getElementById("e-stat").innerHTML=`droplets <b>${drops}</b>`}
   function erodeOne(){
     let x=1+Math.floor(rng()*(GW-2)),y=1+Math.floor(rng()*(GH-2));
     const path=[];
-    for(let s=0;s<48;s++){
+    for(let s=0;s<ctl.life;s++){
       let bx=-1,by=-1,bv=h[y*GW+x];
       for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
         if(!dx&&!dy)continue;const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=GW||ny>=GH)continue;
         if(h[ny*GW+nx]<bv){bv=h[ny*GW+nx];bx=nx;by=ny}
       }
       if(bx<0){break}
-      const dh=h[y*GW+x]-bv,amt=Math.min(dh*0.45,0.05);
+      const dh=h[y*GW+x]-bv,amt=Math.min(dh*0.45,0.05)*ctl.carve;
       h[y*GW+x]-=amt;h[by*GW+bx]+=amt*0.5;
       path.push([x,y]);x=bx;y=by;
     }
@@ -693,7 +732,7 @@ document.querySelectorAll("[data-demo]").forEach(el=>{
   let trace=[];
   const api={
     reset:init,
-    ctl(k,el){},
+    ctl(k,el){if(k==="carve")ctl.carve=+el.value/100;if(k==="life")ctl.life=+el.value},
     step(){const n=+document.getElementById("e-n").value;trace=[];for(let i=0;i<n;i++){const p=erodeOne();if(i===n-1)trace=p}stat()},
     draw(){
       for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){ctx.fillStyle=terrainColor(Math.max(0,Math.min(1,h[y*GW+x])));ctx.fillRect(x*CELL,y*CELL,CELL+0.5,CELL+0.5)}
@@ -705,27 +744,39 @@ document.querySelectorAll("[data-demo]").forEach(el=>{
 
 // ---------- 05 RANDOM WALK ----------
 {
-  const ctx=ctx2d("cv-walk"),GW=96,GH=64,CELL=6;let map,ax,ay,dirx,diry,steps,carved,rng,drift=.55;
-  function init(){rng=mulberry32(0x5AEE+Math.floor(Math.random()*1e9));map=new Uint8Array(GW*GH);ax=GW>>1;ay=GH>>1;map[ay*GW+ax]=1;steps=0;carved=1;pickDir();stat()}
-  function pickDir(){const d=[[1,0],[-1,0],[0,1],[0,-1]];if(rng()<drift&&dirx!==undefined)return;[dirx,diry]=d[Math.floor(rng()*4)]}
+  const ctx=ctx2d("cv-walk"),GW=96,GH=64,CELL=6;let map,walkers,steps,carved,rng;
+  const ctl={drift:.55,n:1,brush:1};
+  function carveAt(x,y,r){for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(dx*dx+dy*dy>r*r)continue;const nx=x+dx,ny=y+dy;if(nx<1||ny<1||nx>=GW-1||ny>=GH-1)continue;if(!map[ny*GW+nx]){map[ny*GW+nx]=1;carved++}}}
+  function init(){
+    rng=mulberry32(0x5AEE+Math.floor(Math.random()*1e9));map=new Uint8Array(GW*GH);steps=0;carved=0;walkers=[];
+    for(let i=0;i<ctl.n;i++)walkers.push({x:8+Math.floor(rng()*(GW-16)),y:8+Math.floor(rng()*(GH-16)),dx:0,dy:0});
+    for(const wk of walkers)carveAt(wk.x,wk.y,ctl.brush-1);
+    stat();
+  }
+  function pickDir(wk){const d=[[1,0],[-1,0],[0,1],[0,-1]];if(rng()<ctl.drift&&wk.moved)return;const nd=d[Math.floor(rng()*4)];wk.dx=nd[0];wk.dy=nd[1]}
   function stat(){document.getElementById("w-stat").innerHTML=`carved <b>${(100*carved/(GW*GH)).toFixed(1)}%</b>`}
   const api={
     reset:init,
-    ctl(k,el){if(k==="drift")drift=+el.value/100},
+    ctl(k,el){if(k==="drift")ctl.drift=+el.value/100;if(k==="n"){ctl.n=+el.value;init()}if(k==="brush")ctl.brush=+el.value},
     step(){
-      for(let i=0;i<6;i++){
-        pickDir();const nx=ax+dirx,ny=ay+diry;
-        if(nx<1||ny<1||nx>=GW-1||ny>=GH-1){pickDir();continue}
-        ax=nx;ay=ny;if(!map[ay*GW+ax]){map[ay*GW+ax]=1;carved++}
-        steps++;
-        if(carved/(GW*GH)>0.42){if(demos.walk.playing)demos.walk.pause();break}
+      for(const wk of walkers){
+        for(let i=0;i<6;i++){
+          pickDir(wk);const nx=wk.x+wk.dx,ny=wk.y+wk.dy;
+          if(nx<1||ny<1||nx>=GW-1||ny>=GH-1){pickDir(wk);continue}
+          wk.x=nx;wk.y=ny;wk.moved=true;
+          carveAt(wk.x,wk.y,ctl.brush-1);
+          steps++;
+        }
       }
+      if(carved/(GW*GH)>0.42&&demos.walk.playing)demos.walk.pause();
       stat();
     },
     draw(){
       for(let i=0;i<GW*GH;i++){ctx.fillStyle=map[i]?"#c9d6c0":"#241f19";ctx.fillRect((i%GW)*CELL,(i/GW|0)*CELL,CELL,CELL)}
-      ctx.fillStyle="#c5f36a";ctx.fillRect(ax*CELL+1,ay*CELL+1,CELL-2,CELL-2);
-      ctx.strokeStyle="rgba(197,243,106,.5)";ctx.beginPath();ctx.arc(ax*CELL+CELL/2,ay*CELL+CELL/2,CELL,0,7);ctx.stroke();
+      for(const wk of walkers){
+        ctx.fillStyle="#c5f36a";ctx.fillRect(wk.x*CELL+1,wk.y*CELL+1,CELL-2,CELL-2);
+        ctx.strokeStyle="rgba(197,243,106,.5)";ctx.beginPath();ctx.arc(wk.x*CELL+CELL/2,wk.y*CELL+CELL/2,CELL,0,7);ctx.stroke();
+      }
     }
   };
   makeDemo("walk","cv-walk",api);init();api.draw();
@@ -734,10 +785,11 @@ document.querySelectorAll("[data-demo]").forEach(el=>{
 // ---------- 06 BSP ----------
 {
   const ctx=ctx2d("cv-bsp"),GW=96,GH=64,CELL=6;let leaves,lines,rooms,grid,phase,rng;
+  const ctl={depth:4,min:16};
   function init(){rng=mulberry32(0xB5A+Math.floor(Math.random()*1e9));leaves=[{x:0,y:0,w:GW,h:GH,d:0}];lines=[];rooms=[];grid=new Uint8Array(GW*GH);phase="splitting";stat()}
   function stat(){document.getElementById("b-stat").innerHTML=`phase <b>${phase}</b>`}
   function doSplit(){
-    const i=leaves.findIndex(l=>l.w>=16&&l.h>=16&&l.d<4);
+    const i=leaves.findIndex(l=>l.w>=ctl.min&&l.h>=ctl.min&&l.d<ctl.depth);
     if(i<0)return false;
     const l=leaves.splice(i,1)[0];
     const vert=l.w>l.h, len=vert?l.w:l.h;
@@ -761,6 +813,7 @@ document.querySelectorAll("[data-demo]").forEach(el=>{
   function carveAll(){for(const r of rooms)carveRect(r.x,r.y,r.w,r.h)}
   const api={
     reset(){init();roomIdx=0},
+    ctl(k,el){if(k==="depth")ctl.depth=+el.value;if(k==="min")ctl.min=+el.value;init();roomIdx=0},
     step(){
       if(phase==="splitting"){
         if(!doSplit()){makeRooms();phase="rooms";carveAll();stat();return}
@@ -795,26 +848,29 @@ document.querySelectorAll("[data-demo]").forEach(el=>{
 {
   const ctx=ctx2d("cv-wfc"),GW=36,GH=24,CELL=16;
   const T=[
-    {n:"water", e:[0,0,0,0], w:3,  c:"#3b6d8f"},
-    {n:"grass", e:[1,1,1,1], w:4,  c:"#5f8a3a"},
-    {n:"roadH", e:[1,2,1,2], w:1.4,c:"#8a7a5a"},
-    {n:"roadV", e:[2,1,2,1], w:1.4,c:"#8a7a5a"},
-    {n:"cross", e:[2,2,2,2], w:0.5,c:"#8a7a5a"},
-    {n:"endN",  e:[2,1,1,1], w:0.6,c:"#8a7a5a"},
-    {n:"endE",  e:[1,2,1,1], w:0.6,c:"#8a7a5a"},
-    {n:"endS",  e:[1,1,2,1], w:0.6,c:"#8a7a5a"},
-    {n:"endW",  e:[1,1,1,2], w:0.6,c:"#8a7a5a"},
-    {n:"brH",   e:[0,2,0,2], w:0.4,c:"#8a7a5a"},
-    {n:"brV",   e:[2,0,2,0], w:0.4,c:"#8a7a5a"},
-    {n:"sand",  e:[0,0,1,1], w:0.2,c:"#c4b686"},
-    {n:"sand2", e:[1,1,0,0], w:0.2,c:"#c4b686"}
+    {n:"water", e:[0,0,0,0], base:3,  c:"#3b6d8f"},
+    {n:"grass", e:[1,1,1,1], base:4,  c:"#5f8a3a"},
+    {n:"roadH", e:[1,2,1,2], base:0.9,c:"#8a7a5a", road:true},
+    {n:"roadV", e:[2,1,2,1], base:0.9,c:"#8a7a5a", road:true},
+    {n:"cross", e:[2,2,2,2], base:0.3,c:"#8a7a5a", road:true},
+    {n:"endN",  e:[2,1,1,1], base:0.35,c:"#8a7a5a", road:true},
+    {n:"endE",  e:[1,2,1,1], base:0.35,c:"#8a7a5a", road:true},
+    {n:"endS",  e:[1,1,2,1], base:0.35,c:"#8a7a5a", road:true},
+    {n:"endW",  e:[1,1,1,2], base:0.35,c:"#8a7a5a", road:true},
+    {n:"brH",   e:[0,2,0,2], base:0.25,c:"#8a7a5a", road:true},
+    {n:"brV",   e:[2,0,2,0], base:0.25,c:"#8a7a5a", road:true}
   ];
   // compat[t][side] = bitmask of neighbour tiles allowed on that side of tile t
   const OPP=[2,3,0,1]; // N,E,S,W -> opposite
   const compat=T.map(t=>[0,0,0,0]);
-  for(let t=0;t<T.length;t++)for(let s=0;s<4;s++)for(let u=0;u<T.length;u++)if(T[u].e[OPP[s]]===T[t].e[s])compat[t][s]|=1<<u;
-  let allowed,fixed,rng,totalW;
-  function init(){rng=mulberry32(0x3FCE+Math.floor(Math.random()*1e9));const N=GW*GH;allowed=new Array(N);fixed=new Int8Array(N).fill(-1);const all=(1<<T.length)-1;allowed.fill(all);totalW=T.reduce((s,t)=>s+t.w,0)}
+  // two sockets are compatible when they match exactly (roads), or when one
+  // is water and the other is land — water and grass may touch directly.
+  const socketOK=(a,b)=>a===b||(a===0&&b===1)||(a===1&&b===0);
+  for(let t=0;t<T.length;t++)for(let s=0;s<4;s++)for(let u=0;u<T.length;u++)if(socketOK(T[u].e[OPP[s]],T[t].e[s]))compat[t][s]|=1<<u;
+  let allowed,fixed,rng,attempts=0;
+  const ctl={water:1,grass:4,road:1};
+  function weightOf(t){const tile=T[t];if(tile.road)return tile.base*ctl.road;if(t===0)return ctl.water;if(t===1)return ctl.grass;return tile.base}
+  function init(){rng=mulberry32(0x3FCE+Math.floor(Math.random()*1e9));const N=GW*GH;allowed=new Array(N);fixed=new Int8Array(N).fill(-1);const all=(1<<T.length)-1;allowed.fill(all)}
   const DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
   function propagate(startIdx){
     const q=[startIdx];
@@ -832,8 +888,8 @@ document.querySelectorAll("[data-demo]").forEach(el=>{
   }
   function entropyCount(m){let c=0;while(m){c+=m&1;m>>>=1}return c}
   const api={
-    reset:init,
-    ctl(){},
+    reset(){attempts=0;init();document.getElementById("wfc-stat").innerHTML=`collapsed <b>0%</b>`},
+    ctl(k,el){if(k==="water")ctl.water=+el.value;if(k==="grass")ctl.grass=+el.value;if(k==="road")ctl.road=+el.value;attempts=0;init();document.getElementById("wfc-stat").innerHTML=`collapsed <b>0%</b>`},
     step(){
       // find lowest-entropy uncollapsed cell
       let best=-1,bestC=99,anyZero=false;
@@ -848,16 +904,16 @@ document.querySelectorAll("[data-demo]").forEach(el=>{
         }
         if(c<bestC&&c>1){bestC=c;best=i}
       }
-      if(anyZero){ // contradiction -> restart
-        if(demos.wfc.playing){demos.wfc.pause()}
-        document.getElementById("wfc-stat").innerHTML=`<span style="color:var(--red)">contradiction</span> — press REGEN`;
+      if(anyZero){ // contradiction -> automatic fresh attempt (like real solvers backtracking)
+        attempts++;if(attempts>=25){if(demos.wfc.playing)demos.wfc.pause();document.getElementById("wfc-stat").innerHTML=`<span style="color:var(--red)">25 contradictions</span> — tweak the weights`;return}
+        init();document.getElementById("wfc-stat").innerHTML=`attempt <b>${attempts}</b>`;
         return;
       }
       if(best<0){if(demos.wfc.playing)demos.wfc.pause();document.getElementById("wfc-stat").innerHTML=`collapsed <b>100%</b>`;return}
       // weighted pick among allowed
-      let sum=0;for(let t=0;t<T.length;t++)if(allowed[best]>>t&1)sum+=T[t].w;
+      let sum=0;for(let t=0;t<T.length;t++)if(allowed[best]>>t&1)sum+=weightOf(t);
       let r=rng()*sum,pick=0;
-      for(let t=0;t<T.length;t++){if(allowed[best]>>t&1){r-=T[t].w;if(r<=0){pick=t;break}}}
+      for(let t=0;t<T.length;t++){if(allowed[best]>>t&1){r-=weightOf(t);if(r<=0){pick=t;break}}}
       allowed[best]=1<<pick;fixed[best]=pick;
       propagate(best);
       let done=0;for(let i=0;i<GW*GH;i++)if(fixed[i]!==-1)done++;
@@ -870,7 +926,7 @@ document.querySelectorAll("[data-demo]").forEach(el=>{
         const x=(i%GW)*CELL,y=(i/GW|0)*CELL;
         if(fixed[i]!==-1){
           const t=T[fixed[i]];ctx.fillStyle=t.c;ctx.fillRect(x,y,CELL,CELL);
-          if(t.n.startsWith("road")||t.n==="cross"||t.n.startsWith("br")){
+          if(t.road){
             ctx.strokeStyle="#5b5040";ctx.lineWidth=5;ctx.beginPath();
             if(t.e[0]===2){ctx.moveTo(x+CELL/2,y);ctx.lineTo(x+CELL/2,y+CELL/2)}
             if(t.e[2]===2){ctx.moveTo(x+CELL/2,y+CELL/2);ctx.lineTo(x+CELL/2,y+CELL)}
@@ -894,12 +950,15 @@ document.querySelectorAll("[data-demo]").forEach(el=>{
 // ---------- 08 L-SYSTEMS ----------
 {
   const ctx=ctx2d("cv-lsys");let segs,revealed,iter,stateStr,preset="plant";
-  const RULES={plant:{axiom:"F",rule:"FF-[-F+F+F]+[+F-F-F]",angle:22.5},
+  const PRESETS={plant:{axiom:"F",rule:"FF-[-F+F+F]+[+F-F-F]",angle:22.5},
                tree:{axiom:"F",rule:"F[+F]F[-F][F]",angle:25},
                weed:{axiom:"F",rule:"F[+F][-F]F",angle:25}};
-  function rewrite(s){let out="";for(const ch of s)out+=ch==="F"?RULES[preset].rule:ch;return out}
+  function axiomStr(){return document.getElementById("l-axiom").value||"F"}
+  function ruleStr(){return document.getElementById("l-rule").value||"F"}
+  function angleDeg(){return +document.getElementById("l-angle").value}
+  function rewrite(s){let out="";for(const ch of s)out+=ch==="F"?ruleStr():ch;return out}
   function build(){ // turtle-walk the current string into line segments
-    const a=RULES[preset].angle*Math.PI/180;
+    const a=angleDeg()*Math.PI/180;
     let x=0,y=0,ang=-Math.PI/2;const stack=[];segs=[];
     for(const ch of stateStr){
       if(ch==="F"){const nx=x+Math.cos(ang),ny=y+Math.sin(ang);segs.push([x,y,nx,ny]);x=nx;y=ny}
@@ -910,7 +969,7 @@ document.querySelectorAll("[data-demo]").forEach(el=>{
     stat();
   }
   function stat(){document.getElementById("l-stat").innerHTML=`iteration <b>${iter}</b> · <b>${stateStr.length}</b> symbols`}
-  function resetAll(){stateStr=RULES[preset].axiom;iter=0;build()}
+  function resetAll(){stateStr=axiomStr();iter=0;build()}
   function fit(segs,W,H,pad){
     let mnx=1e9,mny=1e9,mxx=-1e9,mxy=-1e9;
     for(const s of segs){mnx=Math.min(mnx,s[0],s[2]);mxx=Math.max(mxx,s[0],s[2]);mny=Math.min(mny,s[1],s[3]);mxy=Math.max(mxy,s[1],s[3])}
@@ -919,9 +978,12 @@ document.querySelectorAll("[data-demo]").forEach(el=>{
   }
   const api={
     reset(){revealed=segs.length},
-    ctl(k,el){if(k==="preset"){preset=el.value;resetAll();api.reset();api.draw()}},
+    ctl(k,el){
+      if(k==="preset"&&el.value!=="custom"){preset=el.value;const p=PRESETS[el.value];document.getElementById("l-axiom").value=p.axiom;document.getElementById("l-rule").value=p.rule;document.getElementById("l-angle").value=p.angle}
+      resetAll();api.reset();api.draw()
+    },
     step(){ // one rewrite, then the drawing reveals from the first segment
-      if(iter<4){stateStr=rewrite(stateStr);iter++;revealed=0;build()}else{revealed=segs.length}
+      if(iter<4&&stateStr.length<60000){stateStr=rewrite(stateStr);iter++;revealed=0;build()}else{revealed=segs.length}
     },
     draw(){
       ctx.fillStyle="#141815";ctx.fillRect(0,0,576,384);
@@ -951,7 +1013,7 @@ document.querySelectorAll("[data-demo]").forEach(el=>{
 
 // ---------- 09 DIJKSTRA / FLOOD FILL ----------
 {
-  const ctx=ctx2d("cv-dij"),GW=96,GH=64,CELL=6;let grid,dist,frontier,distMax,reached,rng;
+  const ctx=ctx2d("cv-dij"),GW=96,GH=64,CELL=6;let grid,dist,frontier,distMax,reached,rng,totalFloor=1,links="4";
   function genCave(){
     let g=new Uint8Array(GW*GH);const r=mulberry32(0xD1AA+Math.floor(Math.random()*1e9));
     for(let i=0;i<g.length;i++)g[i]=r()<0.45?1:0;
@@ -973,15 +1035,16 @@ document.querySelectorAll("[data-demo]").forEach(el=>{
     for(let i=0;i<GW*GH;i++)if(!grid[i])totalFloor++;
     stat()}
   function stat(){document.getElementById("d-stat").innerHTML=`reachable <b>${(100*reached/totalFloor).toFixed(0)}%</b>`}
-  let totalFloor=1;
   const api={
     reset:init,
+    ctl(k,el){if(k==="links"){links=el.value;init()}},
     step(){
       if(!frontier.length){if(demos.dij.playing)demos.dij.pause();return}
       const next=[];
+      const dirs=links==="8"?[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]:[[1,0],[-1,0],[0,1],[0,-1]];
       for(const i of frontier){
         const x=i%GW,y=i/GW|0;
-        for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){
+        for(const[dx,dy]of dirs){
           const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=GW||ny>=GH)continue;
           const ni=ny*GW+nx;
           if(!grid[ni]&&dist[ni]===-1){dist[ni]=dist[i]+1;distMax=Math.max(distMax,dist[ni]);next.push(ni);reached++}
@@ -1018,7 +1081,11 @@ document.querySelectorAll("[data-demo]").forEach(el=>{
   const api={
     reset(){},
     ctl(){api.step()},
-    step(){const s=currentSeed();drawMap(ca,s);drawMap(cb,s);document.getElementById("s-stat").innerHTML=`maps <b>identical</b> · seed ${s}`},
+    step(){
+      const s=currentSeed(),linked=document.getElementById("s-link").checked;
+      drawMap(ca,s);drawMap(cb,linked?s:(s*7919+13)>>>0);
+      document.getElementById("s-stat").innerHTML=linked?`maps <b>identical</b> · seed ${s}`:`maps <b>different</b> — seeds ${s} vs ${(s*7919+13)>>>0}`;
+    },
     draw(){api.step()},
     regen(){const s=Math.floor(Math.random()*99999);document.getElementById("s-val").value=s;api.step()}
   };
@@ -1028,14 +1095,15 @@ document.querySelectorAll("[data-demo]").forEach(el=>{
 // ---------- MODERN: CHUNK STREAMING ----------
 {
   const ctx=ctx2d("cv-chunks");const CS=8,CELLpx=9,CH=CS*CELLpx; // 72px chunks
-  const VW=576,VH=384;let seed=42,ox=0,oy=0,camX=0,camY=0,cache=new Map(),genCount=0,drag=null;
+  const VW=576,VH=384;let seed=42,camX=0,camY=0,cache=new Map(),genCount=0,drag=null;
+  const ctl={scale:14,water:.34};
   function chunkKey(cx,cy){return cx+","+cy}
   function genChunk(cx,cy){
     const data=new Uint8Array(CS*CS);
     for(let y=0;y<CS;y++)for(let x=0;x<CS;x++){
       const wx=cx*CS+x,wy=cy*CS+y;
-      const t=fbm(wx/14,wy/14,seed,4,.5);
-      data[y*CS+x]=t<0.34?0:t<0.42?1:t<0.68?2:t<0.8?3:4; // water sand grass rock snow
+      const t=fbm(wx/ctl.scale,wy/ctl.scale,seed,4,.5);
+      data[y*CS+x]=t<ctl.water?0:t<ctl.water+.08?1:t<.68?2:t<.8?3:4; // water sand grass rock snow
     }
     return data;
   }
@@ -1067,7 +1135,7 @@ document.querySelectorAll("[data-demo]").forEach(el=>{
   cvEl.addEventListener("pointerup",()=>{drag=null;cvEl.style.cursor="grab"});
   const api={
     reset(){camX=0;camY=0;cache.clear();genCount=0;draw()},
-    ctl(){seed=parseInt(document.getElementById("c-seed").value||"42",10)||0;cache.clear();genCount=0;draw()},
+    ctl(k,el){if(k==="seed")seed=parseInt(el.value||"42",10)||0;if(k==="scale")ctl.scale=+el.value;if(k==="water")ctl.water=+el.value/100;cache.clear();genCount=0;draw()},
     step(){},
     draw(){draw()},
     regen(){seed=parseInt(document.getElementById("c-seed").value||"42",10)||0;api.reset()}
