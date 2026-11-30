@@ -71,7 +71,7 @@ const $=id=>document.getElementById(id);
 function addXp(n){S.xp+=n;const r=S.xp<20?`Rookie Organiser`:S.xp<50?`Stage Manager`:S.xp<90?`Event Director`:`Legendary Tournament Boss`;$(`xp`).textContent=S.xp+` XP`;$(`rank`).textContent=`Rank: `+r;$(`xpb`).style.width=Math.min(100,S.xp)+`%`}
 function roll(){let j;do{j=Math.floor(Math.random()*SC.length)}while(j==S.i&&SC.length>1);S.i=j;S.f=Math.random()<.5?1:0;S.L=S.D=null;draw()}
 function mode(m){S.m=m;draw()}
-function rate(v){S[S.m]=v;if(S.L&&S.D&&!S.got[S.i]){S.got[S.i]=1;addXp(10)}draw()}
+function rate(v){if(S.m==`L`)S.L=v;else S.D=v;if(S.L&&S.D&&!S.got[S.i]){S.got[S.i]=1;addXp(10)}draw()}
 function suit(){return{L:S.L==null?null:Math.round((S.L-1)/4*100),D:S.D==null?null:Math.round((S.f?S.D-1:5-S.D)/4*100)}}
 function draw(){const c=SC[S.i],L=S.m==`L`,cur=L?S.L:S.D,u=suit(),left=S.f?c.n:c.p,right=S.f?c.p:c.n;let b=``;
 for(let v=1;v<=5;v++)b+=`<button class="sb ${L?``:`c`} ${cur==v?`on`:``}" onclick="rate(${v})" aria-label="Score ${v}">${v}</button>`;
