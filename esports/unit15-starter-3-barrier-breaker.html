@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Barrier Breaker Planner · Unit 15 Starter 3</title><link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"><style>:root{color-scheme:dark;--bg:#0a0a12;--s1:#111118;--s2:#141422;--s3:#1e1e30;--tx:#e8e0f0;--mu:#a098b0;--ol:#302840;--pk:#ff2d78;--cy:#00ffcc;--yl:#ffe04a;--er:#ff4444;--gp:0 0 16px color-mix(in srgb,var(--pk) 40%,transparent);--gc:0 0 16px color-mix(in srgb,var(--cy) 35%,transparent)}
+*,*::before,*::after{box-sizing:border-box}html,body{margin:0;overflow-x:clip}
+body{background:var(--bg) repeating-linear-gradient(to bottom,transparent 0 3px,color-mix(in srgb,var(--tx) 3%,transparent) 3px 4px);color:var(--tx);font:1rem/1.6 Inter,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:1.25rem;display:grid;gap:1.5rem}.wrap *{min-width:0}
+:focus-visible{outline:2px solid var(--pk);outline-offset:2px}
+.nav{display:flex;flex-wrap:wrap;gap:.25rem 1.25rem;align-items:center;border-bottom:1px solid var(--ol);padding-bottom:.75rem;font:700 .75rem 'Space Mono',monospace;text-transform:uppercase;letter-spacing:.08em}
+.nav a{color:var(--cy);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}.nav a.on{color:var(--pk);text-shadow:0 0 8px currentColor}.nav .hub{margin-right:auto;color:var(--mu)}
+.k{font:700 .75rem 'Space Mono',monospace;text-transform:uppercase;letter-spacing:.1em;color:var(--cy);text-shadow:0 0 8px currentColor}
+h1,h2,h3{font-family:Sora,sans-serif;margin:0}h1{font-size:clamp(1.7rem,1.3rem+1.6vw,2.5rem);font-weight:800;letter-spacing:-.025em;line-height:1.1;margin:.3rem 0 .5rem}h2{font-size:1.25rem}h3{font-size:1.05rem}
+p{margin:0;max-width:68ch}.mu{color:var(--mu)}.lab{font:.75rem 'Space Mono',monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--mu)}
+.pan{background:var(--s2);border:1px solid color-mix(in srgb,var(--pk) 30%,transparent);box-shadow:inset 0 0 12px color-mix(in srgb,var(--pk) 10%,transparent);border-radius:4px;padding:1.25rem;display:grid;gap:.9rem;align-content:start}
+.pan.cy{border-color:color-mix(in srgb,var(--cy) 32%,transparent);box-shadow:inset 0 0 12px color-mix(in srgb,var(--cy) 10%,transparent)}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:1rem;align-items:start}
+.btn{min-height:44px;padding:.5rem 1rem;background:var(--s2);color:var(--pk);border:1px solid var(--pk);border-radius:2px;font:700 .75rem 'Space Mono',monospace;text-transform:uppercase;letter-spacing:.08em;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;transition:box-shadow .2s,background .2s}
+.btn:hover{box-shadow:var(--gp);background:color-mix(in srgb,var(--pk) 14%,var(--s2))}.btn.c{color:var(--cy);border-color:var(--cy)}.btn.c:hover{box-shadow:var(--gc);background:color-mix(in srgb,var(--cy) 13%,var(--s2))}
+.badge{display:inline-flex;padding:.25rem .6rem;border:1px solid var(--cy);color:var(--cy);border-radius:2px;font:700 .75rem 'Space Mono',monospace;text-transform:uppercase;letter-spacing:.08em;white-space:nowrap}.badge.p{border-color:var(--pk);color:var(--pk)}.badge.y{border-color:var(--yl);color:var(--yl)}
+.sb{min-height:44px;width:44px;background:var(--s1);border:1px solid var(--ol);border-radius:2px;color:var(--pk);font:700 1.1rem 'Space Mono',monospace;cursor:pointer}.sb:hover{border-color:var(--cy);color:var(--cy)}
+.chip{padding:.6rem .8rem;text-align:left;font:.9rem Inter,sans-serif;min-height:48px;background:var(--s1);border:1px solid var(--ol);border-radius:2px;color:var(--tx);cursor:pointer;transition:all .15s}
+.chip:hover{border-color:var(--cy)}.chip.on{background:color-mix(in srgb,var(--cy) 22%,var(--s2));border-color:var(--cy);color:var(--cy)}
+.chips{display:grid;gap:.5rem}
+.bar{height:10px;background:var(--s3);border:1px solid var(--ol);border-radius:2px;position:relative;overflow:hidden}.bar i{display:block;height:100%;background:var(--cy);transition:width .45s cubic-bezier(.16,1,.3,1)}.bar.p i{background:var(--pk)}
+.fb{border-left:3px solid var(--cy);background:var(--s1);padding:.75rem 1rem;border-radius:2px}.fb.bad{border-color:var(--er)}.fb.y{border-color:var(--yl)}
+.big{font:800 1.8rem Sora,sans-serif;line-height:1}
+.tag{display:inline-block;padding:.1rem .45rem;border:1px solid var(--ol);border-radius:2px;font:700 .62rem 'Space Mono',monospace;letter-spacing:.05em;text-transform:uppercase;color:var(--mu)}
+.tag.h{color:var(--pk);border-color:var(--pk)}.tag.s{color:var(--cy);border-color:var(--cy)}.tag.a{color:var(--yl);border-color:var(--yl)}
+.tick{position:absolute;top:0;bottom:0;width:2px;background:var(--yl)}
+.steps{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center}
+.step{display:inline-flex;align-items:center;gap:.4rem;padding:.35rem .6rem;border:1px solid var(--ol);border-radius:2px;background:var(--s1);font:700 .68rem 'Space Mono',monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--mu)}
+.step b{color:var(--cy)}
+.foot{border-top:1px solid var(--ol);padding:1rem 0 2rem}
+textarea{width:100%;background:var(--s1);color:var(--tx);border:1px solid var(--ol);border-bottom:2px solid var(--pk);border-radius:2px;padding:.7rem;font:inherit;resize:vertical}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style></head><body><div class="wrap"><nav class="nav" aria-label="Starter navigation"><a class="hub" href="esports_unit15_skills_audit_webapp.html">← Skills Audit hub</a><a class="A1" href="unit15-starter-1-scale-calibration.html">01 // Scales</a><a class="A2" href="unit15-starter-2-360-classifier.html">02 // 360°</a><a class="on" href="unit15-starter-3-barrier-breaker.html">03 // Barrier Breaker</a></nav>
+<header><span class="k">Unit 15 · Learning Aim A · Part 3 // 5-min starter</span><h1>Barrier Breaker Planner</h1><p class="mu">Roll a skill deficit, measure the gap like a pro (Target − Current = Barrier), spend cheat codes on a time-bound plan, then back your judgement with triangulated evidence. Watch the BTEC grade gauge climb from Pass to Distinction.</p>
+<div class="steps" aria-label="How to play"><span class="step"><b>1</b> Roll deficit</span><span class="step"><b>2</b> Measure gap</span><span class="step"><b>3</b> Name barrier</span><span class="step"><b>4</b> Pick cheat codes</span><span class="step"><b>5</b> Evidence</span></div></header>
+<div class="pan cy"><div class="row"><span class="lab">BTEC grade gauge</span><span class="badge y" id="gr">Roll a deficit</span></div><div class="bar" style="height:18px"><i id="gf" style="width:0"></i><span class="tick" style="left:38%"></span><span class="tick" style="left:77%"></span></div><div class="row lab"><span>Pass (P2 · audit)</span><span>Merit (M1 · gap analysis)</span><span>Distinction (D1 · triangulated judgement)</span></div></div>
+<div class="row"><button class="btn c" onclick="roll()">🎲 Roll a skill deficit</button><span class="mu" id="pts"></span></div>
+<div id="app"></div>
+<footer class="foot row"><a class="btn c" href="unit15-starter-2-360-classifier.html">← Starter 2</a><a class="btn" href="esports_unit15_skills_audit_webapp.html">Back to Skills Audit hub</a></footer>
+</div><script>const E=[[`Triangulated: my Likert score + peer appraisal + live observation all point to the same gap`,2],[`Only my own Likert score — one source means blind spots`,1],[`A gut feeling`,0]];
+const TY={h:{i:`⚡ Certification`,c:`h`,d:`closes hard-skill gaps with industry credentials`},s:{i:`🛡 Mentorship`,c:`s`,d:`develops soft skills through coaching and feedback`},a:{i:`★ Live simulation`,c:`a`,d:`stress-tests adaptive skills under pressure`},x:null};
+const D=[
+{t:`Inability to operate the OBS stream switcher`,i:`a broadcast that cannot switch scenes goes dark in front of a live audience`,
+b:[[`No hands-on broadcast experience`,2],[`Nerves about going live`,1],[`Not enough practice time`,0]],
+p:[[`h`,`OBS Studio masterclass + shadowing the broadcast lead (Weeks 1–4)`,3],[`a`,`Run a low-stakes grassroots stream to stress-test scene switching under pressure (Weeks 1–6)`,3],[`x`,`Watch one tutorial video once`,1],[`x`,`Always let someone else do the switching`,0],[`x`,`Hope it goes well on the day`,0]]},
+{t:`Anxiety during live public announcements`,i:`clear announcements keep players, casters and the crowd on schedule`,
+b:[[`Fear of mistakes in front of a crowd`,2],[`No briefing script to lean on`,1],[`Dislikes microphones`,0]],
+p:[[`s`,`Public speaking course + recorded rehearsals with peer feedback (Weeks 1–4)`,3],[`a`,`Present briefings at small local events first, then scale up (this term)`,3],[`x`,`Read a book on confidence`,1],[`x`,`Avoid speaking roles entirely`,0],[`x`,`Wait until the nerves go away on their own`,0]]},
+{t:`Weak run-sheet and time management`,i:`late matches cascade through the bracket, the broadcast and the venue hire`,
+b:[[`Underestimating changeover and tech-pause times`,2],[`No planning template`,1],[`Too many late nights`,0]],
+p:[[`h`,`Project management qualification + build a reusable run-sheet template (Weeks 1–6)`,3],[`a`,`Shadow a tournament organiser and log real changeover timings (next event)`,3],[`x`,`Use a calendar app`,1],[`x`,`Ask a friend to watch the clock`,1],[`x`,`Plan it on the day`,0]]}];
+let d=null,b=null,p=[],e=null,g={c:3},last=-1;const $=id=>document.getElementById(id),MAX=13;
+function roll(){let j;do{j=Math.floor(Math.random()*D.length)}while(j==last);last=j;d=D[j];b=e=null;p=[];g={c:3};draw()}
+function gc(v){g.c=Math.min(5,Math.max(1,g.c+v));draw()}
+function pb(i){b=i;draw()}
+function pe(i){e=i;draw()}
+function pp(i){const k=p.indexOf(i);if(k>-1)p.splice(k,1);else if(p.length<3)p.push(i);draw()}
+function pts(){return(b==null?0:d.b[b][1])+p.reduce((a,i)=>a+d.p[i][2],0)+(e==null?0:E[e][1])}
+function draw(){if(!d)return;const s=pts(),gap=5-g.c,gr=gap>0?gap:0,grade=s>=10?`Distinction`:s>=5?`Merit`:`Pass`,done=b!=null&&p.length&&e!=null&&gr>0;
+const ch=(a,sel,f,tag)=>a.map((x,i)=>`<button class="chip ${sel(i)?`on`:``}" aria-pressed="${sel(i)}" onclick="${f}(${i})">${tag?tag(x):``}${x}</button>`).join(``);
+const tchip=x=>TY[x[0]]?`<span class="tag ${TY[x[0]].c}">${TY[x[0]].i}</span> `:``;
+$(`gf`).style.width=Math.max(8,s/MAX*100)+`%`;$(`gr`).textContent=grade+(grade==`Distinction`?` 🏆`:``);$(`pts`).textContent=s+` / `+MAX+` plan points`;
+const tag=x=>x==3?`★ Strong: specific, practical and time-bound`:x==1?`◐ Partial: helpful but vague`:`✘ Weak: not a real development plan`;
+$(`app`).innerHTML=`<div class="fb y"><span class="lab">Step 1 · Your skill deficit</span><br><b style="font-size:1.15rem">${d.t}</b><br><span class="mu">Why it matters: ${d.i}.</span></div>
+<section class="pan cy"><h3>Step 2 · Measure the gap</h3><p class="mu">Set your current audited level for this skill. The target is the industry standard: 5.</p>
+<div class="row" style="justify-content:flex-start"><span class="lab">Current level</span><button class="sb" onclick="gc(-1)" aria-label="Decrease current level">−</button><b class="big">${g.c}</b><button class="sb" onclick="gc(1)" aria-label="Increase current level">+</button></div>
+<div class="row"><span class="lab">Target ${5} − Current ${g.c} =</span><span class="big" style="color:var(--pk)">${gr} pt barrier</span></div>
+<div class="bar" style="height:24px"><i style="width:${g.c*20}%;background:var(--cy)"></i><i style="position:absolute;left:${g.c*20}%;width:${gr*20}%;background:repeating-linear-gradient(45deg,var(--yl),var(--yl) 4px,transparent 4px 8px)"></i></div>
+${gr==0?`<div class="fb bad" aria-live="polite">⚠ A 0-point gap means there is no barrier to analyse! Set your <i>real</i> audited score — be honest, the Mirror Match should be brutal — or roll a different deficit.</div>`:`<p class="mu">The hatched zone is your barrier. ${gr>=2?`A ${gr}-point gap is a serious one — name it precisely in Step 3.`:`A ${gr}-point gap is closeable — your plan needs to be tight and specific.`}</p>`}</section>
+<div class="g2"><section class="pan"><h3>Step 3 · Name the barrier</h3><div class="chips">${ch(d.b,i=>b==i,`pb`)}</div><h3>Step 5 · Back it with evidence</h3><div class="chips">${ch(E,i=>e==i,`pe`)}</div></section>
+<section class="pan cy"><h3>Step 4 · Pick up to 3 cheat codes <span class="badge">${p.length}/3</span></h3><p class="mu">⚡ Certification closes hard-skill gaps · 🛡 Mentorship develops soft skills · ★ Live simulation stress-tests adaptive skills. The best plans mix codes.</p><div class="chips">${d.p.map((x,i)=>`<button class="chip ${p.includes(i)?`on`:``}" aria-pressed="${p.includes(i)}" onclick="pp(${i})">${tchip(x)}${x[1]}</button>`).join(``)}</div></section></div>
+<div class="g2"><section class="pan"><h3>Criteria tracker</h3><div class="fb">P2 ✔ Personal audit complete — skill gap identified and explained</div><div class="fb ${s>=5?``:`bad`}">M1 ${s>=5?`✔`:`✘`} Gap analysis: development area assessed with a sensible plan</div><div class="fb ${s>=10?``:`bad`}">D1 ${s>=10?`✔`:`✘`} Triangulated evidence + reasoned conclusion on training and career</div>${p.length?`<span class="lab">Feedback on your cheat codes</span>`+p.map(i=>`<div class="fb ${d.p[i][2]==3?``:d.p[i][2]?`y`:`bad`}"><b>${d.p[i][1]}</b><br>${tag(d.p[i][2])}</div>`).join(``):``}</section>
+<section class="pan cy"><h3>Your D1 plan sentence</h3><p class="mu">The formula: <span class="tag s">Triangulated evidence</span> + <span class="tag h">Skill barrier</span> + <span class="tag a">Targeted training plan</span> = <span class="tag">Reasoned conclusion</span></p>
+${done?`<textarea id="out" rows="9" readonly>My greatest skill deficit is: ${d.t}. This matters to an organiser because ${d.i}. Gap analysis: target 5 − my current ${g.c} = a ${gr}-point barrier. My main barrier is: ${d.b[b][0].toLowerCase()}. To close the gap I will: ${p.map(i=>d.p[i][1].toLowerCase()).join(`; then `)}. My judgement is triangulated: ${E[e][0].toLowerCase()}.</textarea><div class="row"><button class="btn c" onclick="cp()">Copy plan</button><span class="mu" id="cm"></span></div>`:`<p class="mu">Choose a barrier, at least one cheat code and your evidence — with a real gap measured in Step 2 — to unlock your plan sentence.</p>`}
+<details><summary>🎮 Game Over vs High Score writing</summary><div style="padding-top:.6rem;display:grid;gap:.6rem"><div class="fb bad"><b>✘ Game Over (Pass-level writing):</b> “I need to get better at communication because I rated myself a 2.”<br><span class="mu">Too basic — one data source, no barrier, no plan.</span></div><div class="fb"><b>✔ High Score (Distinction-level writing):</b> “My Likert scale showed overconfidence, but peer appraisals highlighted a breakdown in my team communication during the live event. To support my career progression as an Event Manager, I must complete leadership communication drills prior to Q3.”<br><span class="mu">Triangulated data + identified barrier + targeted, time-bound plan.</span></div></div></details></section></div>`}
+async function cp(){try{await navigator.clipboard.writeText($(`out`).value);$(`cm`).textContent=`Copied!`}catch(x){$(`out`).select();$(`cm`).textContent=`Press Ctrl+C to copy`}}
+$(`app`).innerHTML=`<div class="fb">Hit <b>Roll a skill deficit</b> to start.</div>`;
+</script></body></html>

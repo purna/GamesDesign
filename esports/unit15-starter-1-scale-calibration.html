@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Scale Calibration Lab · Unit 15 Starter 1</title><link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"><style>:root{color-scheme:dark;--bg:#0a0a12;--s1:#111118;--s2:#141422;--s3:#1e1e30;--tx:#e8e0f0;--mu:#a098b0;--ol:#302840;--pk:#ff2d78;--cy:#00ffcc;--yl:#ffe04a;--er:#ff4444;--gp:0 0 16px color-mix(in srgb,var(--pk) 40%,transparent);--gc:0 0 16px color-mix(in srgb,var(--cy) 35%,transparent)}
+*,*::before,*::after{box-sizing:border-box}html,body{margin:0;overflow-x:clip}
+body{background:var(--bg) repeating-linear-gradient(to bottom,transparent 0 3px,color-mix(in srgb,var(--tx) 3%,transparent) 3px 4px);color:var(--tx);font:1rem/1.6 Inter,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:1.25rem;display:grid;gap:1.5rem}.wrap *{min-width:0}
+:focus-visible{outline:2px solid var(--pk);outline-offset:2px}
+.nav{display:flex;flex-wrap:wrap;gap:.25rem 1.25rem;align-items:center;border-bottom:1px solid var(--ol);padding-bottom:.75rem;font:700 .75rem 'Space Mono',monospace;text-transform:uppercase;letter-spacing:.08em}
+.nav a{color:var(--cy);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}.nav a.on{color:var(--pk);text-shadow:0 0 8px currentColor}.nav .hub{margin-right:auto;color:var(--mu)}
+.k{font:700 .75rem 'Space Mono',monospace;text-transform:uppercase;letter-spacing:.1em;color:var(--cy);text-shadow:0 0 8px currentColor}
+h1,h2,h3{font-family:Sora,sans-serif;margin:0}h1{font-size:clamp(1.7rem,1.3rem+1.6vw,2.5rem);font-weight:800;letter-spacing:-.025em;line-height:1.1;margin:.3rem 0 .5rem}h2{font-size:1.25rem}h3{font-size:1.05rem}
+p{margin:0;max-width:68ch}.mu{color:var(--mu)}.lab{font:.75rem 'Space Mono',monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--mu)}
+.pan{background:var(--s2);border:1px solid color-mix(in srgb,var(--pk) 30%,transparent);box-shadow:inset 0 0 12px color-mix(in srgb,var(--pk) 10%,transparent);border-radius:4px;padding:1.25rem;display:grid;gap:.9rem;align-content:start}
+.pan.cy{border-color:color-mix(in srgb,var(--cy) 32%,transparent);box-shadow:inset 0 0 12px color-mix(in srgb,var(--cy) 10%,transparent)}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:1rem;align-items:start}
+.btn{min-height:44px;padding:.5rem 1rem;background:var(--s2);color:var(--pk);border:1px solid var(--pk);border-radius:2px;font:700 .75rem 'Space Mono',monospace;text-transform:uppercase;letter-spacing:.08em;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;transition:box-shadow .2s,background .2s}
+.btn:hover{box-shadow:var(--gp);background:color-mix(in srgb,var(--pk) 14%,var(--s2))}.btn.c{color:var(--cy);border-color:var(--cy)}.btn.c:hover{box-shadow:var(--gc);background:color-mix(in srgb,var(--cy) 13%,var(--s2))}
+.btn.on{background:color-mix(in srgb,var(--pk) 24%,var(--s2));box-shadow:var(--gp)}.btn.c.on{background:color-mix(in srgb,var(--cy) 22%,var(--s2));box-shadow:var(--gc)}
+.badge{display:inline-flex;padding:.25rem .6rem;border:1px solid var(--cy);color:var(--cy);border-radius:2px;font:700 .75rem 'Space Mono',monospace;text-transform:uppercase;letter-spacing:.08em;white-space:nowrap}.badge.p{border-color:var(--pk);color:var(--pk)}.badge.y{border-color:var(--yl);color:var(--yl)}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem}
+.sb{min-height:48px;background:var(--s1);border:1px solid var(--ol);border-radius:2px;color:var(--mu);font:700 .9rem 'Space Mono',monospace;cursor:pointer;transition:all .15s}
+.sb:hover{border-color:var(--cy);color:var(--tx)}.sb.on{background:color-mix(in srgb,var(--pk) 24%,var(--s2));border-color:var(--pk);color:var(--pk);box-shadow:var(--gp)}.sb.c.on{background:color-mix(in srgb,var(--cy) 22%,var(--s2));border-color:var(--cy);color:var(--cy);box-shadow:var(--gc)}
+.slab{display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem;font:.62rem 'Space Mono',monospace;text-transform:uppercase;letter-spacing:.03em;color:var(--mu);text-align:center}
+.bar{height:10px;background:var(--s3);border:1px solid var(--ol);border-radius:2px;position:relative;overflow:hidden}.bar i{display:block;height:100%;background:var(--cy);transition:width .45s cubic-bezier(.16,1,.3,1)}.bar.p i{background:var(--pk)}
+.fb{border-left:3px solid var(--cy);background:var(--s1);padding:.75rem 1rem;border-radius:2px}.fb.bad{border-color:var(--er)}.fb.y{border-color:var(--yl)}
+.big{font:800 1.8rem Sora,sans-serif;line-height:1}
+.steps{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center}
+.step{display:inline-flex;align-items:center;gap:.4rem;padding:.35rem .6rem;border:1px solid var(--ol);border-radius:2px;background:var(--s1);font:700 .68rem 'Space Mono',monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--mu)}
+.step b{color:var(--cy)}
+.step.now{border-color:var(--pk);color:var(--tx);box-shadow:var(--gp)}.step.now b{color:var(--pk)}
+.tag{display:inline-block;padding:.1rem .45rem;border:1px solid var(--ol);border-radius:2px;font:700 .62rem 'Space Mono',monospace;letter-spacing:.05em;text-transform:uppercase;color:var(--mu)}
+.tag.h{color:var(--pk);border-color:var(--pk)}.tag.s{color:var(--cy);border-color:var(--cy)}.tag.y{color:var(--yl);border-color:var(--yl)}
+table.mtx{width:100%;border-collapse:collapse;font-size:.85rem}
+.mtx th,.mtx td{border:1px solid var(--ol);padding:.45rem .6rem;text-align:left;vertical-align:top}
+.mtx th{background:var(--s3);font:700 .68rem 'Space Mono',monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--yl)}
+.mtx td:first-child{font-weight:700;color:var(--mu);white-space:nowrap}
+details{border:1px solid var(--ol);border-radius:2px;background:var(--s1)}
+summary{cursor:pointer;padding:.6rem .9rem;font:700 .75rem 'Space Mono',monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--cy)}
+details>div{padding:0 .9rem .9rem}
+.foot{border-top:1px solid var(--ol);padding:1rem 0 2rem}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style></head><body><div class="wrap"><nav class="nav" aria-label="Starter navigation"><a class="hub" href="esports_unit15_skills_audit_webapp.html">← Skills Audit hub</a><a class="on" href="unit15-starter-1-scale-calibration.html">01 // Scales</a><a class="A2" href="unit15-starter-2-360-classifier.html">02 // 360°</a><a class="A3" href="unit15-starter-3-barrier-breaker.html">03 // Barrier Breaker</a></nav>
+<header><span class="k">Unit 15 · Learning Aim A · Part 1 // 5-min starter</span><h1>Scale Calibration Lab</h1><p class="mu">Two scanner tools sit in your arsenal: the <b style="color:var(--cy)">Likert scale</b> (agreement with a statement, 1–5) and the <b style="color:var(--pk)">semantic differential</b> (attitude between two opposite adjectives, 1–5). Calibrate both — because Stage 2 of your audit is only as good as your scanners.</p>
+<div class="steps" aria-label="Where this fits in the audit process"><span class="step"><b>1</b> Identify</span><span class="step now"><b>2</b> Assess ← you</span><span class="step"><b>3</b> Analyse</span><span class="step"><b>4</b> Upgrade</span></div></header>
+<div class="pan cy row"><span class="badge" id="rank">Rank: Rookie Organiser</span><div style="flex:1;min-width:140px"><div class="bar"><i id="xpb" style="width:0"></i></div></div><span class="badge y" id="xp">0 XP</span></div>
+<section class="pan" aria-labelledby="h-cal"><div class="row"><h2 id="h-cal">🎮 Challenge A · Calibrate your scanners</h2><button class="btn c" onclick="roll()">🎲 Roll scenario</button></div>
+<p class="mu">How to play: <b>1</b> roll an event-day scenario → <b>2</b> rate the Likert statement → <b>3</b> switch scanner and rate the semantic scale → <b>4</b> check whether your two scores agree. Bonus: the adjective poles get shuffled, so read the ends before you pick!</p>
+<div id="cal"></div></section>
+<section class="pan cy" aria-labelledby="h-q"><div class="row"><h2 id="h-q">⚡ Challenge B · Spot the Scale</h2><span class="badge p" id="qs">Streak 0</span></div>
+<p class="mu">Each item below is a real scale format from the slides. Is it a Likert or a semantic differential? Build a streak for bonus XP.</p>
+<div id="qf"></div>
+<details><summary>📖 Scanner cheat-sheet: choosing your tool</summary><div><table class="mtx"><tr><th>Feature</th><th>Likert scale</th><th>Semantic differential</th></tr><tr><td>What it measures</td><td>Level of agreement or frequency</td><td>Attitude, meaning or perception</td></tr><tr><td>Format</td><td>Statement + 5-point rating (Strongly disagree → Strongly agree)</td><td>Bipolar adjectives at each end (e.g. Ineffective 1 → 5 Effective)</td></tr><tr><td>Best used for</td><td>Assessing specific, technical <b>hard skills</b></td><td>Evaluating the overall quality or feel of <b>soft skills</b></td></tr></table><p class="mu" style="margin-top:.6rem">Character sheet reminder — <span class="tag h">Hard</span> logistics · budgeting · H&amp;S · bracket software &nbsp;<span class="tag s">Soft</span> communication · leadership · problem-solving · resilience.</p></div></details></section>
+<footer class="foot row"><span class="mu">Stage 2 Assess done → next: Stage 3 Analyse with real evidence →</span><a class="btn" href="unit15-starter-2-360-classifier.html">Starter 2 · 360° Classifier</a></footer>
+</div><script>const SC=[
+{t:`Managing stream overlay transitions under live broadcast delay`,h:1,s:`I stay in control of overlay transitions when the broadcast is delayed.`,p:`Controlled`,n:`Chaotic`},
+{t:`Fixing a failed GPU on a player PC minutes before a final`,h:1,s:`I feel confident fixing hardware failures just before a match.`,p:`Competent`,n:`Incompetent`},
+{t:`Re-seeding the bracket after a team no-show`,h:1,s:`I can update tournament brackets quickly and accurately.`,p:`Efficient`,n:`Inefficient`},
+{t:`Briefing 40 volunteers before doors open`,h:0,s:`I explain instructions clearly to a large group.`,p:`Clear`,n:`Confusing`},
+{t:`Calming two captains arguing over a rule`,h:0,s:`I resolve disputes fairly under pressure.`,p:`Calm`,n:`Anxious`},
+{t:`Running a final that is 20 minutes behind schedule`,h:0,s:`I keep a live final on schedule when things slip.`,p:`Decisive`,n:`Indecisive`}];
+const LO=[`Strongly disagree`,`Disagree`,`Neither agree nor disagree`,`Agree`,`Strongly agree`];
+const Q=[
+{q:`“I feel confident in my ability to manage multiple event tasks simultaneously.” Rate 1–5, Strongly Disagree → Strongly Agree.`,a:`L`,w:`You agree or disagree with a statement on a symmetric 5-point scale — a classic Likert item.`},
+{q:`Rate your communication during a high-pressure final: Ineffective 1 2 3 4 5 Effective.`,a:`S`,w:`Two bipolar (opposite) adjectives at each end — that is a semantic differential.`},
+{q:`“I manage tournament schedules well under pressure.” Strongly disagree → Strongly agree.`,a:`L`,w:`Agreement with a statement = Likert.`},
+{q:`Describe your organising style: Chaotic 1 2 3 4 5 Controlled.`,a:`S`,w:`Bipolar adjectives measuring perception, not agreement — semantic differential.`},
+{q:`“I can fix a hardware fault before doors open.” Neither agree nor disagree = 3.`,a:`L`,w:`The neutral midpoint on an agreement scale is classic Likert.`},
+{q:`Efficient 1 2 3 4 5 Inefficient — careful, the poles are swapped!`,a:`S`,w:`Still a semantic differential — bipolar adjectives, but this time the positive pole sits at 5. Always read the ends first!`}];
+let S={i:0,f:1,m:`L`,L:null,D:null,xp:0,got:{}},K={i:0,sc:0,st:0,best:0,ans:false};
+const $=id=>document.getElementById(id);
+function addXp(n){S.xp+=n;const r=S.xp<20?`Rookie Organiser`:S.xp<50?`Stage Manager`:S.xp<90?`Event Director`:`Legendary Tournament Boss`;$(`xp`).textContent=S.xp+` XP`;$(`rank`).textContent=`Rank: `+r;$(`xpb`).style.width=Math.min(100,S.xp)+`%`}
+function roll(){let j;do{j=Math.floor(Math.random()*SC.length)}while(j==S.i&&SC.length>1);S.i=j;S.f=Math.random()<.5?1:0;S.L=S.D=null;draw()}
+function mode(m){S.m=m;draw()}
+function rate(v){S[S.m]=v;if(S.L&&S.D&&!S.got[S.i]){S.got[S.i]=1;addXp(10)}draw()}
+function suit(){return{L:S.L==null?null:Math.round((S.L-1)/4*100),D:S.D==null?null:Math.round((S.f?S.D-1:5-S.D)/4*100)}}
+function draw(){const c=SC[S.i],L=S.m==`L`,cur=L?S.L:S.D,u=suit(),left=S.f?c.n:c.p,right=S.f?c.p:c.n;let b=``;
+for(let v=1;v<=5;v++)b+=`<button class="sb ${L?``:`c`} ${cur==v?`on`:``}" onclick="rate(${v})" aria-label="Score ${v}">${v}</button>`;
+let vd=`Rate both scanners to compare them.`,cl=``;
+if(u.L!=null&&u.D!=null){const g=Math.abs(u.L-u.D);if(g<=15){vd=`✔ Calibrated! Both scanners agree you are about ${Math.round((u.L+u.D)/2)}% suited. Gap: only ${g} pts.`}else{cl=`y`;vd=`⚠ ${g} pt gap between your scanners. Did you read the poles? Here 1 = ${left} and 5 = ${right}, so the positive adjective sits at ${S.f?5:1}. Re-check both scores and explain the difference — that reasoning is exactly what M1 wants.`}}
+$(`cal`).innerHTML=`<div class="fb y"><span class="lab">Scenario</span> <span class="tag ${c.h?`h`:`s`}">${c.h?`Hard skill · technical scanner`:`Soft skill · perception scanner`}</span><br><b>${c.t}</b></div>
+<div class="row" role="group" aria-label="Scale type"><button class="btn ${L?`on`:``}" onclick="mode('L')">Tool 1 · Likert (agreement)</button><button class="btn c ${L?``:`on`}" onclick="mode('S')">Tool 2 · Semantic diff. (attitude)</button></div>
+<p>${L?`“${c.s}”`:`How would you describe yourself in this situation?`}</p>
+<div class="scale">${b}</div>
+<div class="slab">${L?LO.map(x=>`<span>${x}</span>`).join(``):`<span style="color:var(--cy)">1 ${left}</span><span>2</span><span>3</span><span>4</span><span style="color:var(--cy)">5 ${right}</span>`}</div>
+<div class="g2"><div><span class="lab">Likert suitability</span><div class="big">${u.L==null?`--`:u.L+`%`}</div><div class="bar p"><i style="width:${u.L||0}%"></i></div></div><div><span class="lab">Semantic suitability</span><div class="big">${u.D==null?`--`:u.D+`%`}</div><div class="bar"><i style="width:${u.D||0}%"></i></div></div></div>
+<div class="fb ${cl}" aria-live="polite">${vd}</div>`}
+function qd(){const f=$(`qf`);if(K.i>=Q.length){f.innerHTML=`<div class="fb"><b>Stage clear! ${K.sc}/${Q.length} correct · best streak ${K.best}.</b><br>${K.sc>=5?`Your scanners are calibrated. Likert = agreement with a statement; semantic differential = positioning between opposite adjectives. Ready to gather real evidence.`:`Re-read the cheat-sheet below, then retry: agreement with a statement (Likert) vs positioning between opposite adjectives (semantic).`}</div><button class="btn c" onclick="K={i:0,sc:0,st:0,best:0,ans:false};$('qs').textContent='Streak 0';qd()">Play again</button>`;return}
+const q=Q[K.i];f.innerHTML=`<span class="lab">Question ${K.i+1} of ${Q.length}</span><p><b>${q.q}</b></p><div class="row" style="justify-content:flex-start"><button class="btn" onclick="ans('L')">Likert</button><button class="btn c" onclick="ans('S')">Semantic differential</button></div><div id="qr" aria-live="polite"></div>`;K.ans=false}
+function ans(x){if(K.ans)return;K.ans=true;const q=Q[K.i],ok=x==q.a;if(ok){K.sc++;K.st++;K.best=Math.max(K.best,K.st);addXp(5+(K.st>2?5:0))}else K.st=0;$(`qs`).textContent=`Streak `+K.st;
+$(`qr`).innerHTML=`<div class="fb ${ok?``:`bad`}">${ok?`✔ Correct. `:`✘ Not quite. `}${q.w}</div><button class="btn" onclick="K.i++;qd()">${K.i==Q.length-1?`Finish`:`Next →`}</button>`}
+draw();qd();
+</script></body></html>

@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+================================================================================
+ PIXELAGENT WEB APP TEMPLATE  -  SOURCE OF TRUTH  (v1.4)
+================================================================================
+ Distilled from: Spot the Bug, Idea Lab, Map It Out, Refinement Sprint and
+ the Esports Coaching Impact Lab (reference library + source cards).
+ Single self-contained .html file. No build step. No framework. Vanilla JS.
+
+ WHAT IS NEW IN v4
+   A complete, optional referencing workflow is built in:
+     - a reference library dialog with DOI lookup (Crossref) and manual entry;
+     - Harvard-style formatReference() with an accessed date;
+     - source cards driven by EXAMPLE_SOURCES, with Add to references buttons;
+     - optional loading of source JSON files at runtime;
+     - references saved with the learner's work and exported as a References
+       section in every format.
+   The example lives on the "Sources" tab and in EXAMPLE_SOURCES. Replace it,
+   or delete that tab and the footer #refopen button if an app needs no sources.
+
+ HOW TO START A NEW APP
+   1. Copy this file. Edit CFG (name, file prefix, storage prefix, version,
+      build). Set citationField if saved references should be insertable into
+      one of your fields.
+   2. Replace APP_TABS (the content). Each field is {k,label,hint,rows?}.
+      The Reflect tab (What? So What? Now What?) is appended for you.
+      Tabs, panels, dictation, read-aloud, saving and ALL exports follow
+      automatically from TABS via model(). Do not hand-write them per app.
+   3. Replace EXAMPLE_SOURCES with the sources your app provides. On any tab,
+      add `sources:[id, ...]` to show those cards, and `library:true` on ONE
+      tab to place the "My reference library" button. Keep the ids unique.
+      A source object is {id,title,source,summary,keyPoints[],usefulFor,url}.
+      Summaries are starting points: learners must still open and read them.
+   4. Decide how citations reach the learner's writing. CFG.citationField names
+      one field key (for example "source_notes"). Each saved reference then gets
+      an "Add to <field label>" button that APPENDS a citation line. Leave it
+      empty to hide that button and rely on Copy.
+   5. Add custom widgets only inside drawPanel() hooks, then re-run the
+      CHECKLIST below before shipping.
+   6. Never delete a [MUST] item. Extend it, never fork it.
+
+ MINIMUM REQUIREMENTS CHECKLIST            ([MUST] = ship blocker)
+ PEDAGOGY
+   [MUST] REFLECT-1 Every learner-facing app ends with the Reflect tab: What?
+                  So What? Now What? (Borton, 1970), the same exit task used in
+                  the presentation template. It is appended from REFLECT, so do
+                  not remove, rename or reorder it. Wording, order and colours
+                  (cyan, pink, lime) must match the slides. Reserved keys:
+                  ref_what, ref_sowhat, ref_nowwhat. It is exported like any
+                  other tab because it lives in TABS.
+   [MUST] REFLECT-2 Each reflection box offers tap-to-insert sentence
+                  starters (field.starters) in a labelled select list above the
+                  box. Choosing one APPENDS it after whatever is already written
+                  (never overwrites), moves focus to the box and announces it.
+                  Keyboard: arrows browse, Enter adds (arrowing must not insert).
+                  Keep the stems in the hints too. Aim: 1-3 sentences per
+                  question, 5-10 minutes.
+   [SHOULD] STARTER-1 Any long-answer field in any tab may set `starters`;
+                  keep each under ~40 characters and write them as openers.
+ ACCESSIBILITY
+   [MUST] A11Y-1  Skip link to #main; <html lang> set; one <h1>.
+   [MUST] A11Y-2  Toolbar at top: Day / Night / Contrast themes, A- / A+
+                  text size (90-130%), Dyslexic font. All persisted.
+                  First visit follows prefers-color-scheme.
+   [MUST] A11Y-3  WCAG AA contrast in all 3 themes (ratios noted at :root).
+                  Colour never the only signal (use text / tick marks).
+   [MUST] A11Y-4  Visible :focus-visible outline on every control.
+   [MUST] A11Y-5  Every input has a real <label for>, a hint wired with
+                  aria-describedby. Placeholder is never the label.
+   [MUST] A11Y-6  say() live region announces saves, errors, mode changes.
+   [MUST] A11Y-7  Tabs: role=tablist/tab/tabpanel, aria-selected, roving
+                  tabindex, Left/Right/Home/End keys.
+   [MUST] A11Y-8  Modals: role=dialog aria-modal, labelled+described, focus
+                  moves in, Tab is trapped, background inert, Esc closes,
+                  focus returns to the opener.
+   [MUST] A11Y-9  prefers-reduced-motion honoured.
+   [MUST] A11Y-10 Zoom allowed (NEVER maximum-scale / user-scalable=no).
+                  Sizes in rem. No sideways scroll. Safe-area insets.
+   [MUST] A11Y-11 Icons are aria-hidden and always paired with a text label.
+                  Emoji fallback (data-fb) if the icon CDN is blocked.
+   [MUST] A11Y-12 Touch targets at least 44px high. Exception: the compact
+                  accessibility toolbar (32px, above WCAG 2.2 AA's 24px minimum).
+ NAVIGATION
+   [SHOULD] NAV-1 Back / Next buttons at the bottom of every tab (drawNav()).
+                  Labels name the destination ("Next: Draft"). The first tab has
+                  no Back. The last tab offers "Done: export your work..." which
+                  opens the Export dialog. Focus moves to the new panel. Hidden
+                  in print. Keep drawNav() the LAST call in drawPanel() so any
+                  custom widget stays above the buttons.
+ VOICE
+   [MUST] VOICE-1 Read aloud: Read / Pause / Stop / Speed. Clear message if
+                  the browser lacks speechSynthesis.
+   [MUST] VOICE-2 Dictation mic on EVERY text field (auto-added, opt out with
+                  data-nomic). Stops on tab change. Errors announced.
+                  Privacy note shown (browser may send audio to a server).
+                  Unsupported browsers get a message, never a broken button.
+ DATA
+   [MUST] DATA-1  localStorage only through store()/load() (try/catch,
+                  prefixed with CFG.pfx). App must work if storage is blocked.
+   [MUST] DATA-2  Saved data is versioned ({v,data}); unknown keys ignored.
+   [MUST] DATA-3  Destructive actions (Clear, Import-replace) use confirm().
+   [SHOULD] DATA-4 JSON backup/restore so work moves between devices.
+   [MUST] DATA-5 Reference records are part of `data.references` (a JSON
+                  string of an array) so the existing versioned envelope,
+                  auto-save, backup, restore and exports include them. Never
+                  keep references only in memory or only in the DOM.
+ REFERENCING
+   [MUST] REF-1   A reference library opens from a labelled 📚 footer button
+                  (and from the tab with `library:true`) as a modal dialog.
+                  It offers a URL/DOI field, a Crossref lookup button, manual
+                  title/author/year/publisher fields, save and a saved list.
+   [MUST] REF-2   Never invent metadata. Crossref is queried ONLY when the
+                  input contains a DOI; a failed or missing DOI falls back to
+                  manual entry with a plain explanation, not a fake record.
+                  The author field is allowed to stay blank ("Author unknown").
+   [MUST] REF-3   addReference() refuses duplicate URLs, stamps an accessed
+                  date, persists immediately and announces the result. Saved
+                  references survive reload, backup and import.
+   [MUST] REF-4   Source cards show source, title, summary, key points and a
+                  "how to use it" note, pass every value through esc(), and
+                  open external links with target=_blank rel="noopener
+                  noreferrer". "Add to references" changes to a saved state and
+                  disables so the same source cannot be added twice silently.
+   [MUST] REF-5   The library modal follows A11Y-8 (focus moves in, Tab is
+                  trapped, background inert, Esc closes, focus returns).
+                  Keep the reusable open/close pattern, not a second modal style.
+   [MUST] REF-6   model() appends a "References" section whenever references
+                  exist, so every exporter (PPTX, DOCX, PDF, CSV, Markdown)
+                  includes the formatted list with no per-format code.
+   [MUST] REF-7   "Add to <field>" uses CFG.citationField and APPENDS
+                  "Citation: ..." to that field with persist() + say(). It never
+                  overwrites existing text and never inserts HTML.
+   [SHOULD] REF-8 Source JSON loading accepts only objects with id, title, url
+                  and a keyPoints array; it caps text, merges by id and
+                  announces how many files loaded.
+   [SHOULD] REF-9 Only ONE tab sets `library:true`, because the library body
+                  uses fixed ids (#reference-form, #reference-list, …). Source
+                  cards may appear on as many tabs as you like.
+ EXPORT
+   [MUST] EXP-1   One Export dialog offering ALL of: PowerPoint (.pptx),
+                  Word (.docx), PDF, CSV, Markdown. Plus Copy text + Print.
+   [MUST] EXP-2   Every exporter reads model() - one source of truth.
+   [MUST] EXP-3   Export disabled (and explained) until there is content.
+   [MUST] EXP-4   Filename = CFG.file + date. CSV: UTF-8 BOM + formula-
+                  injection guard. DOCX built with the zero-dependency zip
+                  writer (works offline). Library-based formats check the
+                  library loaded and say so if not.
+   [MUST] EXP-5   Saving goes through save(): uses the host "downloads"
+                  capability when present, else a Blob + <a download>.
+ SECURITY / HOSTING
+   [MUST] SEC-1   All dynamic HTML passes through esc(). No eval, no inline
+                  event attributes built from user text.
+   [MUST] SEC-2   CDN scripts only from cdnjs.cloudflare.com (preferred) or
+                  cdn.jsdelivr.net/npm/ (NOT /gh/ - blocked on hosted pages).
+                  Pin exact versions. Page is one file under 16 MB.
+ RESPONSIVE / PRINT
+   [MUST] RESP-1  Works at 320px wide. Wrapping on long words.
+   [SHOULD] PRINT-1 Print stylesheet hides chrome (prints the active tab).
+
+ KNOWN ANTI-PATTERNS FOUND IN THE SOURCE FILES (do not copy)
+   - user-scalable=no / maximum-scale=1 in Spot the Bug (breaks zoom).
+   - White text on the Night pink (#FF2E88) is only 3.5:1; fixed below by
+     using dark text there.
+   - jsDelivr /gh/ URLs for PptxGenJS; use /npm/ or cdnjs instead.
+   - Tailwind play CDN: not needed. Tokens below replace it.
+   - OpenDyslexic may not resolve from Google Fonts, so the dyslexic mode
+     relies on its fallback stack (Comic Sans / Verdana + wider spacing).
+     Embed a base64 woff2 if the real typeface is a hard requirement.
+   - jsPDF built-in fonts are Latin-only. Use DOCX/PPTX for other scripts.
+   - Do not scrape or guess citation metadata from a webpage URL: general
+     pages rarely expose reliable authors or dates. Ask the learner to type
+     what the page actually shows, and leave unknown authors blank.
+   - Do not put the reference list only in the export model: it must live in
+     saved data, or a reload/backup loses every citation.
+================================================================================
+-->
+<head>
+<meta charset="utf-8">
+<!-- A11Y-10: no maximum-scale, no user-scalable=no. viewport-fit enables safe-area insets. -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Esports Event Organiser Skills Audit · Unit 15</title>
+<style>
+/* ===== THEME TOKENS (A11Y-2, A11Y-3) =====
+   Contrast vs --card (AA needs 4.5:1 text, 3:1 large/UI):
+   NIGHT  tx 13.3  mu 6.9  cy 11.1  li 14.1  am 11.1  pk 4.9 (dark text on pk)
+   DAY    tx 17.9  mu 7.6  cy 5.4   li 5.0   am 5.0   pk 6.0 (white text on pk)
+   CONTRAST tx 21   mu/cy/am 19.6  li 15.5  pk 8.0 (black text on pk)
+   Text on a --cy button uses --bg: 12.4 / 5.1 / 19.6.
+   Re-check any colour you add. Tokens only: never hard-code colours in rules. */
+:root{--bg:#0B0F1A;--card:#151B2E;--bd:#2c3552;--cy:#00E5FF;--pk:#FF2E88;--onpk:#0B0F1A;--li:#B6FF3B;--am:#FFC83D;--mu:#9AA4BF;--tx:#DDE3F2;--hd:#fff;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);font-size:100%}
+:root[data-theme=day]{--bg:#f8fafc;--card:#fff;--bd:#94a3b8;--cy:#0e7490;--pk:#be185d;--onpk:#fff;--li:#4d7c0f;--am:#b45309;--mu:#475569;--tx:#0f172a;--hd:#0f172a;color-scheme:light}
+:root[data-theme=contrast]{--bg:#000;--card:#000;--bd:#ff0;--cy:#ff0;--pk:#f6c;--onpk:#000;--li:#0f6;--am:#ff0;--mu:#ff0;--tx:#fff;--hd:#fff;color-scheme:dark}
+:root[data-theme=contrast] .panel,:root[data-theme=contrast] textarea,:root[data-theme=contrast] input[type=text],:root[data-theme=contrast] select,:root[data-theme=contrast] .dlg,:root[data-theme=contrast] .rc{border-width:2px}
+
+/* ===== BASE (A11Y-10, RESP-1) ===== */
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 4rem)}
+html,body{overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--tx);font:1rem/1.45 Calibri,Arial,sans-serif;transition:background-color .2s,color .2s}
+p,span,h1,h2,h3,div,label,button,small,li{overflow-wrap:anywhere}
+/* Dyslexic mode swaps EVERY font (buttons and headings too) and loosens spacing */
+body.dys,body.dys *{font-family:"OpenDyslexic","Open Dyslexic","Comic Sans MS","Comic Neue",Verdana,sans-serif!important}
+body.dys{letter-spacing:.03em;word-spacing:.08em;line-height:1.7}
+/* A11Y-4 */
+:focus-visible{outline:3px solid var(--am)!important;outline-offset:2px}
+/* A11Y-1 skip link: hidden until focused */
+.skip{position:absolute;left:-999px;top:0;background:var(--cy);color:var(--bg);padding:10px 16px;z-index:100;font-weight:700}
+.skip:focus{left:8px;top:8px}
+
+/* ===== ACCESSIBILITY TOOLBAR ===== */
+.a11y{position:sticky;top:0;z-index:30;background:var(--card);border-bottom:2px solid var(--bd);padding:8px 14px}
+.a11y-in{max-width:1000px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.a11y-l{font-size:.75rem;letter-spacing:2px;font-weight:700;color:var(--mu);text-transform:uppercase}
+.grp{display:flex;align-items:center;gap:4px;background:var(--bg);border:1.5px solid var(--bd);border-radius:8px;padding:3px}
+.a11y button{background:transparent;color:var(--tx);border:1.5px solid transparent;padding:2px 10px;min-height:2rem;font-size:.8125rem} /* compact bar: 32px, above the WCAG 2.2 AA 24px minimum */
+.a11y button.on{background:var(--cy);color:var(--bg);border-color:var(--cy)}
+.a11y .solo{background:var(--bg);border:1.5px solid var(--bd)}
+#fsd{min-width:3.2em;text-align:center;font-size:.75rem;font-weight:700;color:var(--mu)}
+
+/* ===== LAYOUT + CONTROLS ===== */
+header,main{max-width:1000px;margin:0 auto;padding:0 20px}header{padding-top:22px}main{padding-bottom:40px}main:focus{outline:none}
+.tag{display:inline-block;background:var(--li);color:var(--bg);font-weight:700;letter-spacing:2px;font-size:.75rem;padding:4px 12px}
+h1{font:700 1.875rem "Trebuchet MS",Arial,sans-serif;color:var(--hd);margin:10px 0 2px}.sub{color:var(--mu);font-style:italic;margin:0 0 10px}
+button{font:700 .9375rem "Trebuchet MS",Arial,sans-serif;border:0;border-radius:6px;padding:9px 16px;min-height:2.75rem;cursor:pointer;background:var(--cy);color:var(--bg)} /* A11Y-12 */
+button.alt{background:transparent;color:var(--cy);border:1.5px solid var(--cy)}button:hover:not(:disabled){filter:brightness(1.12)}
+button:disabled{opacity:.5;cursor:not-allowed}
+select{background:var(--card);color:var(--hd);border:1.5px solid var(--bd);border-radius:6px;padding:7px 9px;min-height:2.75rem;font:inherit;max-width:100%}
+.tts{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 6px;padding:8px 10px;background:var(--card);border:1.5px solid var(--bd);border-radius:8px}
+.tts button{background:transparent;color:var(--cy);border:1.5px solid var(--cy)}.tts label{color:var(--mu);font-size:.875rem;font-weight:700}
+[role=tablist]{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+[role=tab]{background:var(--card);color:var(--mu);border:1.5px solid var(--bd);display:flex;gap:8px;align-items:center;font-size:.8125rem}
+[role=tab][aria-selected=true]{background:var(--cy);color:var(--bg);border-color:var(--cy)}
+.panel{background:var(--card);border:1.5px solid var(--bd);border-left:6px solid var(--li);border-radius:10px;padding:16px 18px}.panel:focus{outline:none}
+.panel h2{font:700 1.375rem "Trebuchet MS",Arial,sans-serif;color:var(--hd);margin:0 0 4px}
+label.f{display:block;font-weight:700;margin:12px 0 2px;color:var(--hd)}.hint{display:block;color:var(--mu);font-size:.875rem;margin-bottom:3px;font-weight:400}
+textarea,input[type=text]{width:100%;background:var(--bg);color:var(--hd);border:1.5px solid var(--bd);border-radius:6px;padding:9px 11px;min-height:2.75rem;font:inherit}
+textarea{min-height:4.5em;resize:vertical}
+.ig{display:flex;align-items:flex-start;gap:10px} /* input group: field + Dictate button, attached like a Tailwind button group */
+.ig>textarea,.ig>input{flex:1 1 auto;width:auto;min-width:0}.ig>textarea{max-height:12rem}
+.ig>.mic{margin:0;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 12px;font-size:.8125rem;min-height:2.75rem;max-height:3.5rem;border-radius:6px}
+.ref{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:10px}
+.rc{--c:var(--cy);background:var(--bg);border:1.5px solid var(--c);border-radius:8px;padding:2px 14px 14px}.rc.sw{--c:var(--pk)}.rc.nw{--c:var(--li)}
+.rc label.f{color:var(--c);font:700 1.125rem "Trebuchet MS",Arial,sans-serif;margin-top:12px}.rc .hint{font:400 .875rem Calibri,Arial,sans-serif;color:var(--mu)}
+.cite{margin:12px 0 0;font-size:.8125rem}
+.sel{margin:2px 0 8px}.sel label{display:block;font-size:.875rem;font-weight:700;color:var(--mu);margin-bottom:2px}.sel select{width:100%}
+.rc select{border-color:var(--c)}
+.mic[aria-pressed=true]{background:var(--pk);color:var(--onpk);border-color:var(--pk)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+/* NAV-1: Back / Next at the bottom of every tab */
+.pnav{justify-content:space-between;margin-top:18px}.pnav button{flex:1 1 10rem}
+@media print{.pnav{display:none!important}}
+#live{min-height:1.5em;color:var(--li);font-weight:700;margin-top:10px}
+/* A11Y-11: emoji shows only until Font Awesome replaces the <i> with an SVG */
+i[data-fb]::before{content:attr(data-fb);font-style:normal;font-family:inherit}.svg-inline--fa,i[data-fb]{margin-right:.3em}
+
+/* Mobile toolbar: keep every control on one line, with icon-only labels. */
+@media (max-width:600px){
+  .a11y{padding:8px}
+  .a11y-in{flex-wrap:nowrap;gap:4px;overflow-x:auto}
+  .a11y-l,.a11y-text{display:none}
+  .a11y .grp,.a11y .solo{flex-shrink:0}
+  .a11y .grp{gap:2px;padding:2px}
+  .a11y button{min-width:2rem;padding:2px 6px}
+  .a11y .svg-inline--fa,.a11y i[data-fb]{margin-right:0}
+  #fsd{min-width:3em}
+}
+
+.footer-menu{flex-wrap:nowrap}
+.footer-menu button{min-width:2.75rem;padding:9px 12px}
+.footer-menu .svg-inline--fa,.footer-menu i[data-fb]{margin-right:0}
+
+/* ===== MODAL (A11Y-8) ===== */
+.ov{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) 16px max(16px,env(safe-area-inset-bottom,0px))}.ov[hidden]{display:none}
+.dlg{background:var(--card);color:var(--tx);border:2px solid var(--bd);border-top:6px solid var(--li);border-radius:12px;width:100%;max-width:480px;max-height:100%;overflow:auto;padding:18px}
+.dlg h2{font:700 1.375rem "Trebuchet MS",Arial,sans-serif;color:var(--hd);margin:0 0 4px}.dlg h3{font:700 1rem "Trebuchet MS",Arial,sans-serif;color:var(--cy);margin:14px 0 6px}.dlg .hint{margin:0 0 12px}
+.opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:0 0 8px;padding:10px 14px}.opt small{display:block;font-weight:400;color:var(--mu);font-size:.8125rem}.dlg .close{margin-top:6px;width:100%}
+
+/* ===== REFERENCE LIBRARY + SOURCE CARDS (REF-1 to REF-8) ===== */
+.resource-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin:14px 0}
+.resource-card{background:var(--bg);border:1.5px solid var(--bd);border-radius:9px;padding:14px}
+.resource-card h3{margin:0 0 6px;color:var(--hd);font-size:1.05rem}
+.resource-card p{color:var(--mu);font-size:.9rem;margin:0 0 8px}
+.resource-card ul{padding-left:1.2rem;color:var(--mu);font-size:.9rem}
+.resource-card summary{cursor:pointer;color:var(--cy);font-weight:700;margin:6px 0}
+.resource-card .row{margin-top:10px;align-items:center}
+.resource-card button{width:100%}
+.resource-card .res-src{font-size:.78rem;letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px}
+.resource-card .rc-link{color:var(--cy);font-weight:700;font-size:.875rem;padding:9px 4px}
+#reference-overlay .dlg{max-width:760px;max-height:90vh;overflow-y:auto}
+.resource-modal .dlg a{color:var(--cy);font-weight:700}
+.resource-modal .status-note{border-left:3px solid var(--am);padding-left:12px}
+
+/* ===== MOTION + PRINT (A11Y-9, PRINT-1) ===== */
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+@media print{.a11y,.skip,.tts,#tabs,.row,.mic,#dh,#live,button{display:none!important}body{background:#fff;color:#000}.panel{border-color:#000}textarea,input{border-color:#000;color:#000;background:#fff}}
+.panel>.ref{grid-template-columns:1fr} /* Reflect: What / So What / Now What stacked in rows */
+.update-banner{display:flex;align-items:center;flex-wrap:wrap;gap:.7rem;padding:.7rem;margin:.5rem 0;background:var(--card);border:2px solid var(--am);border-radius:.6rem}
+.update-banner[hidden]{display:none!important}
+.update-banner button{min-height:2.75rem}
+
+.lesson-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin:14px 0}
+.lesson-card{background:var(--bg);border:1px solid var(--bd);border-radius:9px;padding:13px}
+.lesson-card h3{margin:0 0 6px;color:var(--cy);font-size:1rem}
+.lesson-card p,.lesson-card li{font-size:.9rem;color:var(--tx)}
+.lesson-card p:last-child{margin-bottom:0}
+.task-box{margin:14px 0;padding:14px;border:2px solid var(--am);border-radius:9px;background:var(--bg)}
+.task-box h3{margin:0 0 6px;color:var(--am)}
+.activity{margin:14px 0;padding:14px;background:var(--bg);border:1.5px solid var(--bd);border-radius:9px}
+.activity label{display:block;font-weight:700;color:var(--hd);margin:9px 0 4px}
+.activity select,.activity input[type=range]{width:100%;max-width:100%}
+.activity select{background:var(--card);color:var(--hd);border:1.5px solid var(--bd);border-radius:6px;padding:8px;min-height:2.75rem}
+.range-line{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+.range-line output{font-weight:700;color:var(--cy);min-width:2.2em;text-align:center}
+.scale-ends{display:flex;justify-content:space-between;color:var(--mu);font-size:.8rem}
+.scenario{border-left:4px solid var(--cy);padding:8px 12px;margin:10px 0;background:var(--card);border-radius:4px}
+.grade-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:9px;margin:12px 0}
+.grade{border:1px solid var(--bd);border-radius:8px;padding:11px;background:var(--bg)}
+.grade strong{display:block;margin-bottom:5px;color:var(--cy)}
+.progress-wrap{height:10px;border-radius:20px;background:var(--bd);overflow:hidden;margin:8px 0}
+.progress-bar{height:100%;width:0;background:var(--li);transition:width .2s}
+.small-note{font-size:.84rem;color:var(--mu)}
+@media(max-width:500px){.lesson-card,.activity,.task-box{padding:11px}}
+
+</style>
+<!-- SEC-2: CDN allowlist. defer = never blocks first paint. Pinned versions.
+     Each library is optional: if blocked, the matching export says so (EXP-4). -->
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/js/all.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js" crossorigin="anonymous"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+
+<!-- A11Y-2: toolbar. Buttons are wired in boot(). aria-pressed reflects state. -->
+<div class="a11y" id="a11y" role="toolbar" aria-label="Accessibility options"><div class="a11y-in">
+  <span class="a11y-l">Accessibility</span>
+  <div class="grp" role="group" aria-label="Colour theme">
+    <button type="button" id="th-day" aria-label="Day theme" title="Day theme" aria-pressed="false"><i class="fa-solid fa-sun" data-fb="☀" aria-hidden="true"></i><span class="a11y-text"> Day</span></button>
+    <button type="button" id="th-night" aria-label="Night theme" title="Night theme" aria-pressed="false"><i class="fa-solid fa-moon" data-fb="☾" aria-hidden="true"></i><span class="a11y-text"> Night</span></button>
+    <button type="button" id="th-contrast" aria-label="Contrast theme" title="Contrast theme" aria-pressed="false"><i class="fa-solid fa-circle-half-stroke" data-fb="◐" aria-hidden="true"></i><span class="a11y-text"> Contrast</span></button>
+  </div>
+  <div class="grp" role="group" aria-label="Text size">
+    <button type="button" id="fm" aria-label="Decrease text size">A-</button><span id="fsd" aria-live="polite">100%</span><button type="button" id="fp" aria-label="Increase text size">A+</button>
+  </div>
+  <button type="button" class="solo" id="dys" aria-label="Dyslexic font" title="Dyslexic font" aria-pressed="false"><i class="fa-solid fa-font" data-fb="Aa" aria-hidden="true"></i><span class="a11y-text"> Dyslexic font</span></button>
+</div></div>
+
+<header><span class="tag" id="kick"></span><h1 id="ttl"></h1><p class="sub" id="sub"></p></header>
+
+<main id="main" tabindex="-1">
+  <!-- VOICE-1: read aloud -->
+  <div class="tts" role="group" aria-label="Read aloud">
+    <button type="button" id="rd"><i class="fa-solid fa-volume-high" data-fb="🔊" aria-hidden="true"></i> Read this card</button>
+    <button type="button" id="ps"><i class="fa-solid fa-pause" data-fb="⏸" aria-hidden="true"></i> <span id="pst">Pause</span></button>
+    <button type="button" id="st"><i class="fa-solid fa-stop" data-fb="⏹" aria-hidden="true"></i> Stop</button>
+    <label for="sp">Speed</label>
+    <select id="sp"><option value="0.8">0.8x</option><option value="1" selected>1x</option><option value="1.2">1.2x</option></select>
+  </div>
+  <p class="hint" id="dh"></p><!-- VOICE-2: dictation support + privacy note -->
+  <div id="update-banner" class="update-banner" role="status" aria-live="polite" hidden>
+    <span id="update-message">A new version is available.</span>
+    <button type="button" id="update-now">Save work &amp; update</button>
+    <button type="button" class="alt" id="update-later">Later</button>
+  </div>
+  <div id="autosave" class="autosave" data-state="idle" role="status" aria-live="polite" aria-atomic="true">Auto-save ready · saved on this device</div>
+  <div id="tabs" role="tablist" aria-label="Steps"></div>
+  <section id="panel" class="panel" role="tabpanel" tabindex="-1"></section>
+  <div class="row footer-menu" role="group" aria-label="Work actions">
+    <button type="button" class="alt" id="refopen" aria-label="My reference library" title="My reference library" aria-haspopup="dialog"><i class="fa-solid fa-book" data-fb="📚" aria-hidden="true"></i></button>
+    <button type="button" class="alt" id="xopen" aria-label="Export…" title="Export…" aria-haspopup="dialog"><i class="fa-solid fa-file-export" data-fb="⇪" aria-hidden="true"></i></button>
+    <button type="button" class="alt" id="xcp" aria-label="Copy text" title="Copy text"><i class="fa-solid fa-copy" data-fb="⎘" aria-hidden="true"></i></button>
+    <button type="button" class="alt" id="xpr" aria-label="Print" title="Print"><i class="fa-solid fa-print" data-fb="🖶" aria-hidden="true"></i></button>
+    <button type="button" class="alt" id="clr" aria-label="Clear everything" title="Clear everything"><i class="fa-solid fa-eraser" data-fb="✖" aria-hidden="true"></i></button>
+  </div>
+  <div id="live" role="status" aria-live="polite"></div><!-- A11Y-6 -->
+</main>
+
+<!-- A11Y-8: export dialog. Format buttons are generated from EXPORTS in boot(). -->
+<div id="mdl" class="ov" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="mt" aria-describedby="mc">
+  <h2 id="mt">Export</h2><p class="hint" id="mc"></p>
+  <div id="mo"></div>
+  <h3>Move to another device</h3>
+  <button type="button" class="alt opt" id="bks"><i class="fa-solid fa-download" data-fb="⬇" aria-hidden="true"></i><span>Save backup (.json)<small>Everything on this device</small></span></button>
+  <button type="button" class="alt opt" id="bki"><i class="fa-solid fa-upload" data-fb="⬆" aria-hidden="true"></i><span>Import a backup…<small>Replaces what is here</small></span></button>
+  <button type="button" class="alt close" id="xcl">Close</button>
+</div></div>
+<div id="reference-overlay" class="ov resource-modal" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="reference-modal-title"><div class="row" style="justify-content:space-between;align-items:center;margin-top:0"><h2 id="reference-modal-title">My reference library</h2><button type="button" class="alt" id="reference-close">Close ✕</button></div><div id="reference-modal-body"></div></div></div>
+<input type="file" id="bkf" accept=".json,application/json" hidden>
+
+<script>
+/* =============================================================================
+   1. CONFIG + CONTENT.  This is the ONLY section a new app should need to edit.
+   ============================================================================= */
+const CFG = {
+  pfx: "u15skillsaudit",
+  file: "unit15-esports-skills-audit",
+  title: "Esports Event Organiser · Skills Audit",
+  kicker: "BTEC LEVEL 3 ESPORTS · UNIT 15 · LEARNING AIM A",
+  sub: "Build a personal skills profile using quantitative ratings, multi-source feedback and a supported career development plan.",
+  version: 1,
+  build: "1.0.0",
+  citationField: ""
+};
+/* Each tab renders a panel. Field: {k: unique key, label, hint, rows?}
+   rows => textarea; no rows => single-line input. Keys are the saved-data schema. */
+const APP_TABS = [
+  {title:"Part 1 · Quantitative Audit Tools", icon:"sliders", fb:"📊",
+   intro:"30 minutes · Establish a numerical baseline for your suitability for an Esports Stage Manager role. Complete the two rating methods, then interpret what the scores suggest.",
+   fields:[
+    {k:"student_name",label:"Your name",hint:"Use the name you want included in your exported work."},
+    {k:"stage_likert_1",label:"Likert statement 1: I can organise people and equipment so that an esports stage is ready on time.",hint:"Rate your agreement: 1 = Strongly disagree, 2 = Disagree, 3 = Neither agree nor disagree, 4 = Agree, 5 = Strongly agree."},
+    {k:"stage_likert_2",label:"Likert statement 2: I can remain calm and make decisions when a live event encounters a problem.",hint:"Rate your agreement using the same 1–5 scale."},
+    {k:"stage_semantic_1",label:"Semantic differential 1: My communication during a live event is…",hint:"Choose a position between the two bipolar adjectives: 1 (Unclear) to 5 (Clear). This measures attitude or perception, not agreement."},
+    {k:"stage_semantic_2",label:"Semantic differential 2: My response to unexpected problems is…",hint:"Choose a position between the two bipolar adjectives: 1 (Reactive) to 5 (Proactive)."},
+    {k:"part1_interpretation",label:"What does your baseline tell you? (P2: explain how you used each scale)",hint:"Identify your strongest score, your lowest score and what the numbers do not tell you yet. Crucially, explicitly explain HOW you used the Likert scale (agreement with a statement, 1–5) and the semantic differential (position between opposite adjectives, 1–5) in your audit.",rows:4}
+   ], custom:"part1", sources:["nng_rating_scales","nng_semantic_video","preely_scales","taso_likert","likert_1932","osgood_1957"]},
+  {title:"Part 2 · Qualitative & Evaluative", icon:"users", fb:"🗣",
+   intro:"30 minutes · Test the numbers against evidence from other people and observed behaviour. Qualitative evidence can explain why a score is high or low and reveal details that a number cannot show.",
+   fields:[
+    {k:"observation_notes",label:"Observation checklist notes",hint:"Record what you noticed about a partner's briefing: clarity, composure, structure, eye contact/body language and response to questions.",rows:5},
+    {k:"peer_appraisal",label:"Peer appraisal",hint:"Give specific, constructive feedback. Include one strength, one development point and an example from the briefing.",rows:5},
+    {k:"self_analysis",label:"Your self-analysis",hint:"How did you perform? Compare your own view with the observer's and your Part 1 scores.",rows:5},
+    {k:"part2_cross_validation",label:"Cross-validation: where does the evidence agree or disagree?",hint:"Identify at least one match and one discrepancy between your numerical scores and qualitative feedback. Explain what might account for the difference.",rows:5}
+   ], custom:"part2", sources:["self_assessment_accuracy","taso_likert"]},
+  {title:"Part 3 · Triangulation & D1 Strategy", icon:"target", fb:"🎯",
+   intro:"30 minutes · Triangulate your evidence, identify the most important skill gap and create a realistic development plan. Your final judgement should be supported by evidence from Parts 1 and 2.",
+   fields:[
+    {k:"triangulated_summary",label:"Triangulated skills summary",hint:"Bring together your Part 1 ratings, direct observation, peer appraisal and self-analysis. State what the combined evidence suggests. One method alone causes blind spots: a 5/5 self-rating can be contradicted by your tutor's observation notes.",rows:6},
+    {k:"skill_target",label:"Gap analysis · target industry standard for this skill (1–5)",hint:"What level does the esports event organiser role demand? The industry standard target is 5."},
+    {k:"skill_current",label:"Gap analysis · your current assessed level (1–5)",hint:"From your triangulated evidence in Parts 1 and 2 — not just a gut feeling. Target − Current = the size of your barrier."},
+    {k:"greatest_skill_deficit",label:"Your single greatest skill deficit",hint:"Be precise. For example: operating OBS scene transitions reliably, managing a tournament schedule, or giving clear live announcements."},
+    {k:"skill_importance",label:"Why is this skill important to an esports organiser?",hint:"Explain the impact on the event, audience, players, team or broadcast if this skill is missing.",rows:4},
+    {k:"barriers",label:"What barriers could prevent you developing this skill?",hint:"The measured size of your gap (Target − Current) IS the barrier. Name it precisely, then consider access to equipment/software, experience, confidence, time, cost or opportunities to practise.",rows:4},
+    {k:"training_plan",label:"Your training and development plan (the D1 skill tree)",hint:"Name specific training, practice activities, shadowing, courses or qualifications. Mix the cheat codes: ⚡ certifications close hard-skill gaps, 🛡 mentorship develops soft skills, ★ live simulations stress-test adaptive skills. Plans must be specific, actionable, time-bound (e.g. Weeks 1–4) and linked to a future career goal.",rows:6},
+    {k:"supported_judgement",label:"Final supported judgement (the D1 formula)",hint:"Use the formula: triangulated data evidence + identified skill barrier + targeted training plan = reasoned career conclusion. Evaluate your current suitability and refer to evidence, not just opinion.",rows:5}
+   ], custom:"part3", sources:["self_assessment_accuracy","nng_rating_scales"]}
+];
+/* EXAMPLE_SOURCES (REF-4): replace with the sources your app provides, or load
+   source JSON files at runtime from the Sources tab. Keys:
+     id        unique, used by a tab's `sources:[...]` list and for merging
+     title     the source title as published
+     source    author/organisation, publication and date as shown on the page
+     summary   2-4 sentences, no invented numbers or findings
+     keyPoints what a learner should notice (an array, rendered as a list)
+     usefulFor how the source helps with this app's task
+     url       the page a learner should actually open
+Cards marked 'topic lead' use a search link because the original text is not
+freely hosted; learners must locate the real source before citing it. */
+const EXAMPLE_SOURCES = [
+  {id:"nng_rating_scales", title:"Rating Scales in UX Research: Likert or Semantic Differential?",
+   source:"Nielsen Norman Group · 2020",
+   url:"https://www.nngroup.com/articles/rating-scales/",
+   summary:"An overview of the two most common rating scales and how they differ. NN/g explains that Likert items measure agreement with a statement, while semantic differential items measure a position between two opposite adjectives — and that answering a semantic differential takes more cognitive effort because the middle points are usually unlabelled.",
+   keyPoints:[
+    "A Likert item asks how much you agree with a statement; a semantic differential item asks where you sit between two opposite adjectives.",
+    "Semantic differential scales usually label only the two end points, so respondents must think a little more abstractly — notice this design choice in Part 1.",
+    "Test a scale with real respondents before treating the numbers as meaningful: check that people read the wording the way you intended."],
+   usefulFor:"Justifying why Part 1 uses both a Likert scale and a semantic differential scale, and explaining what each type of number can and cannot tell you."},
+  {id:"nng_semantic_video", title:"Semantic Differential Scales: Measure User Attitudes with Nuance (video)",
+   source:"Nielsen Norman Group · 2025 · 4-minute video",
+   url:"https://www.nngroup.com/videos/semantic-differential-scales/",
+   summary:"A short video on what semantic differential scales are, their strengths and weaknesses, and how to write clear, balanced adjective pairs. It notes that they can capture nuance in attitudes and reduce acquiescence bias (agreeing just to be polite), but place a higher load on respondents because the intermediate points are unlabelled.",
+   keyPoints:[
+    "Choose antonym adjective pairs that genuinely oppose each other (Calm ↔ Anxious, Reactive ↔ Proactive) and apply them consistently.",
+    "Semantic differential responses can reduce acquiescence bias compared with agreement statements.",
+    "Fewer labels give respondents freedom, but also more room for misunderstanding — a trade-off to discuss in your interpretation."],
+   usefulFor:"Checking that the two semantic differential items in Part 1 use balanced adjective pairs and that your reading of the scores is defensible."},
+  {id:"preely_scales", title:"Likert scale and semantic differential scale",
+   source:"Preely Academy · 2022",
+   url:"https://preely.com/likert-scale-semantic-differential-scale/",
+   summary:"A side-by-side explanation of the two scale types. A Likert scale measures agreement with one or more statements (often five options); a semantic differential scale measures position on a bipolar adjective scale (often seven options). The article recommends deciding which insight you need before choosing a scale.",
+   keyPoints:[
+    "Likert items capture agreement; semantic differential items capture perception or attitude between antonyms.",
+    "The number of options is a design decision: an odd number gives a neutral midpoint, an even number forces a choice.",
+    "Start from the insight you need, then choose the scale — not the other way round."],
+   usefulFor:"A quick comparison to confirm you understand the difference between the two Part 1 methods before you interpret your own scores."},
+  {id:"taso_likert", title:"Designing Likert scales",
+   source:"TASO (Transforming Access and Student Outcomes in Higher Education) · webinar recording, April 2021",
+   url:"https://taso.org.uk/libraryitem/designing-likert-scales/",
+   summary:"Guidance on building reliable Likert scales, covering reliability and validity, adapting existing tested scales, avoiding double-barrelled questions, keeping language simple and limiting the number of items.",
+   keyPoints:[
+    "Avoid double-barrelled statements — the Part 1 Likert items each test one skill, which is why they are split into separate statements.",
+    "Simple, unambiguous wording matters more than the exact number of scale points.",
+    "Adapting an existing, tested scale is often more reliable than inventing a new one."],
+   usefulFor:"Explaining, in your supported judgement, why the skills-audit items were worded the way they were and what makes the results trustworthy."},
+  {id:"likert_1932", title:"A Technique for the Measurement of Attitudes",
+   source:"Likert, R. · Archives of Psychology · 1932 · topic lead",
+   url:"https://scholar.google.com/scholar?q=Likert+1932+%22A+Technique+for+the+Measurement+of+Attitudes%22",
+   summary:"Rensis Likert's original 1932 paper, from which the agreement scale takes its name. Useful as the primary source to cite when you name the Likert scale in your audit. Use the search link to locate a full-text copy through a library before citing it.",
+   keyPoints:[
+    "The scale was designed to measure attitudes through graded agreement with statements.",
+    "Citing the original source shows you understand where the method comes from, not just how to use it.",
+    "Read historical sources in context; modern guidance (see TASO, NN/g) refines the practice."],
+   usefulFor:"Referencing the origin of the Likert method in your Part 1 interpretation or reference library."},
+  {id:"osgood_1957", title:"The Measurement of Meaning",
+   source:"Osgood, Suci & Tannenbaum · University of Illinois Press · 1957 · topic lead",
+   url:"https://scholar.google.com/scholar?q=Osgood+Suci+Tannenbaum+1957+%22The+Measurement+of+Meaning%22",
+   summary:"The classic work that established the semantic differential technique: measuring attitudes by asking people to rate a concept between pairs of opposite adjectives. Use the search link to locate the book through a library.",
+   keyPoints:[
+    "The semantic differential was originally developed to measure the 'meaning' of concepts along bipolar adjective pairs.",
+    "The technique depends on carefully chosen, genuinely opposite adjective pairs.",
+    "Later guidance, such as the NN/g video, adapts these ideas for modern surveys."],
+   usefulFor:"Referencing the origin of the semantic differential method used in Part 1."},
+  {id:"self_assessment_accuracy", title:"How accurate are student self-assessments?",
+   source:"Education research topic lead · self-assessment validity",
+   url:"https://scholar.google.com/scholar?q=Boud+Falchikov+student+self-assessment+accuracy+higher+education",
+   summary:"A starting point for research on how well self-ratings match observed performance — a well-studied question in education research. Studies generally find self-assessments can be imprecise and influenced by confidence, which is exactly why this audit cross-validates the Part 1 scores against observation and peer feedback in Part 2.",
+   keyPoints:[
+    "Self-ratings measure perception; they do not automatically measure capability.",
+    "Discrepancies between self-ratings and other evidence are findings to explain, not errors to hide.",
+    "Read a full study before citing specific claims; this link is a search, not a confirmed article."],
+   usefulFor:"Supporting your Part 2 cross-validation and Part 3 supported judgement with research on self-assessment accuracy."}
+];
+/* REFLECT-1: the standard exit task. Appended to every app. Do not edit the
+   wording, order or colours: they mirror the presentation template.
+   cls picks the card colour: "" cyan (What), "sw" pink (So What), "nw" lime (Now What). */
+const REFLECT = {title:"Reflect", icon:"comments", fb:"💬", reflect:true,
+  intro:"What? So What? Now What? Three questions, one next step. Write one to three sentences for each.",
+  cite:"Based on Borton, T. (1970) Reach, Touch and Teach; developed by Rolfe, Freshwater and Jasper (2001).",
+  fields:[
+    {k:"ref_what",   cls:"",   label:"WHAT? Describe it",      hint:"What happened? Facts only: what did you do, see, hear or make? Start with: I noticed...", rows:4, starters:["I noticed that...", "First I...", "The part I spent most time on was...", "Someone told me...", "What I made or wrote was..."]},
+    {k:"ref_sowhat", cls:"sw", label:"SO WHAT? Make sense of it", hint:"Why does it matter? What did you learn, find hard or find surprising? Start with: This matters because...", rows:4, starters:["This matters because...", "I found it hard to...", "I was surprised that...", "This shows me that...", "The evidence for this is..."]},
+    {k:"ref_nowwhat",cls:"nw", label:"NOW WHAT? Act on it",    hint:"What will you do next? One clear action. Start with: Next I will...", rows:4, starters:["Next I will...", "To fix this I will...", "My first step is...", "I will ask for feedback on...", "By the next lesson I will have..."]}]};
+const TABS = APP_TABS.concat(REFLECT);
+
+/* =============================================================================
+   2. CORE HELPERS
+   ============================================================================= */
+const $ = id => document.getElementById(id);
+const qa = (r, s) => [...r.querySelectorAll(s)];
+/* SEC-1: escape EVERYTHING dynamic before it enters innerHTML */
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* DATA-1: storage may be blocked (private mode, sandbox). Never throw. */
+const store = (k, v) => { try { localStorage.setItem(CFG.pfx + k, v); return true } catch (e) { return false } };
+const load  = k => { try { return localStorage.getItem(CFG.pfx + k) } catch (e) { return null } };
+/* A11Y-6: clear then set so repeated identical messages are still announced */
+const say = m => { const l = $("live"); l.textContent = ""; setTimeout(() => l.textContent = m, 30) };
+/* A11Y-11: icon with emoji fallback */
+const ic = (f, b) => `<i class="fa-solid fa-${f}" data-fb="${b}" aria-hidden="true"></i>`;
+
+const THEMES = ["day","night","contrast"], FONTS = [90,100,110,120,130];
+const FIELDS = TABS.flatMap(t => t.fields);
+let theme = load("Theme"), fp = +load("Font") || 100, dys = load("Dys") === "true";
+let data = {}, cur = 0, spd = 1, dl = null;
+if (!THEMES.includes(theme)) theme = null;
+if (!FONTS.includes(fp)) fp = 100;
+
+const g = k => String(data[k] || "").trim();
+const started = () => FIELDS.some(f => g(f.k)) || refs().length > 0;            // EXP-3
+/* DATA-2: versioned envelope */
+/* Auto-save: immediate saves on change/navigation, debounced saves while typing,
+   and periodic/visibility checkpoints. Keep all writes through store(). */
+let saveTimer = null, dirty = false;
+function saveStatus(state, message){
+  const el = $("autosave");
+  if (el){ el.dataset.state = state; el.textContent = message; }
+}
+function persist(){
+  if (saveTimer !== null){ clearTimeout(saveTimer); saveTimer = null; }
+  const ok = store("Data", JSON.stringify({v: CFG.version, data}));
+  dirty = !ok;
+  if (ok){
+    saveStatus("saved", "Saved automatically on this device · " + new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"}));
+  } else {
+    saveStatus("error", "Auto-save unavailable. Export a JSON backup to keep your work.");
+    say("Auto-save is unavailable. Export a backup to protect your work.");
+  }
+  return ok;
+}
+function scheduleSave(){
+  dirty = true;
+  saveStatus("saving", "Unsaved changes · saving…");
+  if (saveTimer !== null) clearTimeout(saveTimer);
+  saveTimer = setTimeout(persist, 400);
+}
+function captureVisibleFields(){
+  qa($("panel"), "[data-k]").forEach(el => { data[el.dataset.k] = el.value; });
+}
+function flushSave(){
+  captureVisibleFields();
+  if (dirty || saveTimer !== null) persist();
+}
+
+/* =============================================================================
+   2c. REFERENCE LIBRARY + SOURCE CARDS (REF-1 to REF-8)
+   Saved records live in data.references as a JSON string (DATA-5), so the
+   versioned envelope, auto-save, backup and every exporter already include them.
+   ============================================================================= */
+function refs(){
+  try { const a = JSON.parse(data.references || "[]"); return Array.isArray(a) ? a.filter(r => r && typeof r.title === "string" && typeof r.url === "string") : [] }
+  catch (e) { return [] }
+}
+/* REF-2: Harvard-style output. Never invent authors: blank means "Author unknown". */
+function formatReference(r){
+  const author = r.author || r.publisher || "Author unknown";
+  const publisher = r.publisher && r.author ? r.publisher + ". " : "";
+  return `${author} (${r.year || "n.d."}) ${r.title}. ${publisher}Available at: ${r.url} (Accessed: ${r.accessed || new Date().toISOString().slice(0,10)}).`;
+}
+function cleanRef(r){
+  if (!r || typeof r !== "object" || typeof r.title !== "string" || typeof r.url !== "string") return null;
+  const s = (v, n) => typeof v === "string" ? v.slice(0, n) : "";
+  const url = r.url.trim();
+  if (!/^https?:\/\//i.test(url)) return null;
+  return {title:s(r.title,300), author:s(r.author,200), year:s(r.year,10), publisher:s(r.publisher,300), url:s(url,1000), accessed:s(r.accessed,10), summary:s(r.summary,600), sourceId:s(r.sourceId,80)};
+}
+/* REF-3: dedupe by URL, stamp accessed, persist immediately. */
+function addReference(r){
+  const rec = cleanRef(r);
+  if (!rec) { say("Enter a valid http(s) URL before saving."); return false }
+  const list = refs();
+  if (list.some(x => x.url === rec.url)) { say("This URL is already in your reference list"); return false }
+  list.push({...rec, accessed: new Date().toISOString().slice(0,10)});
+  data.references = JSON.stringify(list);
+  persist();
+  return true;
+}
+/* --- Optional source JSON files (REF-8). Same shape as EXAMPLE_SOURCES. --- */
+function cleanSource(o){
+  if (!o || typeof o !== "object" || !o.id || !o.title || !o.url || !Array.isArray(o.keyPoints)) return null;
+  const url = String(o.url).trim();
+  if (!/^https?:\/\//i.test(url)) return null;
+  const s = (v, n) => typeof v === "string" ? v.slice(0, n) : "";
+  return {id:s(o.id,80), title:s(o.title,300), source:s(o.source || o.publisher,300), summary:s(o.summary,800), keyPoints:o.keyPoints.slice(0,12).map(x => String(x).slice(0,400)), usefulFor:s(o.usefulFor,600), url:url.slice(0,1000)};
+}
+function storedSources(){
+  try { const a = JSON.parse(data.source_json || "[]"); return Array.isArray(a) ? a.map(cleanSource).filter(Boolean) : [] }
+  catch (e) { return [] }
+}
+function allSources(){ const map = new Map(EXAMPLE_SOURCES.map(r => [r.id, r])); storedSources().forEach(r => map.set(r.id, r)); return [...map.values()] }
+function loadSourceFiles(files){
+  const list = [...files]; if (!list.length) return;
+  Promise.all(list.map(f => new Promise(res => {
+    const r = new FileReader();
+    r.onload = () => { try { res(JSON.parse(r.result)) } catch (e) { res(null) } };
+    r.onerror = () => res(null); r.readAsText(f);
+  }))).then(items => {
+    const found = items.flat().map(cleanSource).filter(Boolean);
+    if (!found.length) return say("No valid source files found. Each JSON needs id, title, url and keyPoints.");
+    const ids = new Set(found.map(r => r.id));
+    data.source_json = JSON.stringify(storedSources().filter(r => !ids.has(r.id)).concat(found));   // merge by id
+    persist(); drawPanel(); say("Loaded " + found.length + " source file" + (found.length === 1 ? "" : "s"));
+  });
+}
+/* REF-4: source cards. All values pass through esc(). */
+function sourceRef(r){
+  const year = (String(r.source).match(/\b(?:19|20)\d{2}\b/) || [""])[0];
+  return {title:r.title, author:"", year, publisher:r.source, url:r.url, summary:r.summary, sourceId:r.id};
+}
+function sourceBlock(ids, tab){
+  const all = allSources(), cards = ids.map(id => all.find(r => r.id === id)).filter(Boolean);
+  if (!cards.length) return "";
+  return `<h3>Further reading · sources for this tab</h3><p class="hint">Read the summary, check the original page, then add the sources you actually use to your reference library. A summary is a starting point, not a substitute for reading the source.</p><div class="resource-grid">` +
+    cards.map(r => `<article class="resource-card"><p class="res-src">${esc(r.source)}</p><h3>${esc(r.title)}</h3><p>${esc(r.summary)}</p><details><summary>Key points and how to use it</summary><ul>${r.keyPoints.map(x => `<li>${esc(x)}</li>`).join("")}</ul><p><b>Useful for:</b> ${esc(r.usefulFor)}</p></details><div class="row"><button type="button" data-ref-add="${esc(r.id)}">Add to references</button><a class="rc-link" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">Open source ↗</a></div></article>`).join("") + `</div>` +
+    (tab.library ? `<div class="row"><button type="button" class="alt" data-open-refs>📚 My reference library (${refs().length})</button><button type="button" class="alt" data-load-sources>⬆ Load source JSON files…</button></div><input type="file" data-res-file accept=".json,application/json" multiple hidden><p class="hint">The library can save a manual webpage or look up a DOI. Loading source JSON replaces matching cards by <code>id</code> and adds any new ones.</p>` : "");
+}
+function refreshRefButtons(){
+  const all = allSources();
+  qa($("panel"), "[data-ref-add]").forEach(b => {
+    const r = all.find(x => x.id === b.dataset.refAdd); if (!r) return;
+    const saved = refs().some(x => x.url === r.url);
+    b.textContent = saved ? "In your references ✓" : "Add to references";
+    b.disabled = !!saved;
+  });
+  qa($("panel"), "[data-open-refs]").forEach(b => { b.textContent = "📚 My reference library (" + refs().length + ")" });
+}
+function bindSources(){
+  qa($("panel"), "[data-ref-add]").forEach(b => b.onclick = () => {
+    const r = allSources().find(x => x.id === b.dataset.refAdd); if (!r) return;
+    addReference(sourceRef(r));
+    refreshRefButtons();
+  });
+  qa($("panel"), "[data-open-refs]").forEach(b => b.onclick = () => openReferenceLibrary(b));
+  const load = $("panel").querySelector("[data-load-sources]"), file = $("panel").querySelector("[data-res-file]");
+  if (load && file){ load.onclick = () => file.click(); file.onchange = function(){ loadSourceFiles(this.files); this.value = "" } }
+  refreshRefButtons();
+}
+/* REF-1/REF-2/REF-5: manager + modal. Ids are unique because only one tab sets library:true (REF-9). */
+function renderReferenceManager(block){
+  const section = document.createElement('section'); section.className = 'lesson-widget';
+  section.innerHTML = `<h3>My reference library</h3><p class="hint">Save a source card above, or paste a URL/DOI and find its details. Crossref is used only for DOIs; for other pages type what the page shows. Check every field before citing. References save automatically and appear in exports.</p><form id="reference-form"><label class="f" for="reference-url">Article URL or DOI</label><input id="reference-url" type="text" required placeholder="https://doi.org/... or https://..."><div class="row"><button type="button" id="reference-lookup">Find citation details</button></div><label class="f" for="reference-title">Article title</label><input id="reference-title" type="text" required><label class="f" for="reference-author">Author(s)</label><input id="reference-author" type="text" placeholder="Leave blank if unknown"><label class="f" for="reference-year">Year</label><input id="reference-year" type="text" placeholder="e.g. 2025"><label class="f" for="reference-publisher">Journal / publisher</label><input id="reference-publisher" type="text"><div class="row"><button type="submit">Save reference</button></div><p id="reference-status" role="status" aria-live="polite"></p></form><h3>Saved references</h3><div id="reference-list"></div>`;
+  block.append(section);
+  const val = id => section.querySelector('#reference-' + id).value.trim();
+  const status = section.querySelector('#reference-status');
+  const target = FIELDS.find(f => f.k === CFG.citationField);
+  const render = () => {
+    const list = section.querySelector('#reference-list');
+    list.innerHTML = refs().map((r, i) => `<article class="resource-card"><p>${esc(formatReference(r))}</p><div class="row">` +
+      (target ? `<button type="button" data-cite="${i}">Add to ${esc(target.label)}</button>` : "") +
+      `<button type="button" class="alt" data-copy="${i}">Copy</button><button type="button" class="alt" data-remove="${i}">Remove</button></div></article>`).join('') || '<p class="hint">No references saved yet. Use Add to references on a source card, or enter one above.</p>';
+    /* REF-7: append, never overwrite; persist and announce. */
+    list.querySelectorAll('[data-cite]').forEach(b => b.onclick = () => {
+      const r = refs()[+b.dataset.cite]; if (!r || !target) return;
+      const line = 'Citation: ' + formatReference(r);
+      const prev = String(data[target.k] || '');
+      data[target.k] = prev.trim() ? prev.trim() + '\n\n' + line : line;
+      const el = document.getElementById('f-' + target.k); if (el) el.value = data[target.k];
+      persist(); say('Citation added to ' + target.label + '. Explain how it supports your point.');
+      status.textContent = 'Citation appended to ' + target.label + '.';
+    });
+    list.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => {
+      navigator.clipboard?.writeText(formatReference(refs()[+b.dataset.copy]))
+        .then(() => status.textContent = 'Citation copied')
+        .catch(() => status.textContent = 'Copy unavailable in this browser');
+    });
+    list.querySelectorAll('[data-remove]').forEach(b => b.onclick = () => {
+      const list = refs(); list.splice(+b.dataset.remove, 1);
+      data.references = JSON.stringify(list); persist(); render(); refreshRefButtons();
+    });
+  };
+  section.querySelector('#reference-lookup').onclick = async () => {
+    const url = val('url'), doi = (url.match(/10\.\d{4,9}\/[^\s?#]+/i) || [])[0];
+    if (!doi){ status.textContent = 'No DOI found. Enter the webpage details manually; general websites do not reliably expose citation metadata.'; return }
+    status.textContent = 'Looking up Crossref metadata…';
+    try {
+      const response = await fetch('https://api.crossref.org/works/' + encodeURIComponent(decodeURIComponent(doi)), {signal: AbortSignal.timeout(10000)});
+      if (!response.ok) throw Error('Not found');
+      const m = (await response.json()).message;
+      section.querySelector('#reference-title').value = m.title?.[0] || '';
+      section.querySelector('#reference-author').value = (m.author || []).map(a => [a.given, a.family].filter(Boolean).join(' ')).join(', ');
+      section.querySelector('#reference-year').value = String(m.published?.['date-parts']?.[0]?.[0] || '');
+      section.querySelector('#reference-publisher').value = m['container-title']?.[0] || m.publisher || '';
+      status.textContent = 'Metadata found. Review and correct every field before saving.';
+    } catch (e) { status.textContent = 'Could not retrieve DOI metadata. You can enter the citation manually.' }
+  };
+  section.querySelector('#reference-form').onsubmit = e => {
+    e.preventDefault();
+    let url = val('url');
+    if (/^10\.\d{4,9}\//.test(url)) url = 'https://doi.org/' + url;
+    if (!/^https?:\/\//i.test(url)){ status.textContent = 'Enter a full https:// URL or DOI'; return }
+    const r = {url, title:val('title'), author:val('author'), year:val('year'), publisher:val('publisher')};
+    if (addReference(r)){ status.textContent = 'Reference saved'; render(); refreshRefButtons(); section.querySelector('#reference-form').reset() }
+    else status.textContent = 'Already saved, or the URL is not valid';
+  };
+  render();
+}
+let referenceReturnFocus = null;
+function closeReferenceLibrary(){
+  const ov = $("reference-overlay"); if (ov.hidden) return;
+  ov.hidden = true;
+  document.querySelectorAll("body > :not(#reference-overlay)").forEach(e => e.inert = false);
+  $("reference-modal-body").replaceChildren();
+  refreshRefButtons();
+  if (referenceReturnFocus && referenceReturnFocus.isConnected) referenceReturnFocus.focus();
+}
+function openReferenceLibrary(opener){
+  referenceReturnFocus = opener || null;
+  const ov = $("reference-overlay");
+  $("reference-modal-body").replaceChildren();
+  renderReferenceManager($("reference-modal-body"));
+  ov.hidden = false;
+  document.querySelectorAll("body > :not(#reference-overlay)").forEach(e => e.inert = true);
+  $("reference-close").focus();
+}
+$("reference-close").addEventListener("click", closeReferenceLibrary);
+$("reference-overlay").addEventListener("keydown", e => {
+  if (e.key === "Escape"){ e.preventDefault(); closeReferenceLibrary(); return }
+  if (e.key !== "Tab") return;
+  const controls = [...$("reference-overlay").querySelectorAll('button:not(:disabled),input:not(:disabled),a[href]')].filter(x => x.getClientRects().length);
+  if (!controls.length) return;
+  const first = controls[0], last = controls[controls.length - 1];
+  if (e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus() }
+  else if (!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus() }
+});
+
+/* =============================================================================
+   2b. HOSTED AUTO-UPDATE (DATA-6)
+   This is a notification-based update: never replace a student's open page
+   without consent. A published build must increment CFG.build.
+   ============================================================================= */
+let updateCheckBusy = false, availableBuild = null, dismissedBuild = null;
+const hostedApp = () => /^https?:$/.test(location.protocol);
+function compareBuild(a,b){
+  const aa=String(a).split('.').map(Number), bb=String(b).split('.').map(Number);
+  if (aa.some(x=>!Number.isFinite(x)) || bb.some(x=>!Number.isFinite(x))) return a!==b;
+  for(let i=0;i<Math.max(aa.length,bb.length);i++){
+    if((aa[i]||0)!==(bb[i]||0)) return (aa[i]||0)>(bb[i]||0);
+  }
+  return false;
+}
+async function checkForUpdate(){
+  if (!hostedApp() || updateCheckBusy || document.visibilityState === 'hidden') return;
+  updateCheckBusy = true;
+  try {
+    const url = new URL(location.href);
+    url.hash = ''; url.searchParams.set('_app_update_check', String(Date.now()));
+    const res = await fetch(url.href, {cache:'no-store', credentials:'same-origin'});
+    if (!res.ok) return;
+    const html = await res.text();
+    // Extract the published build marker, not the saved-data schema version.
+    const m = html.match(/\bbuild:\s*["']([0-9]+(?:\.[0-9]+)*)["']/);
+    if (!m || !compareBuild(m[1], CFG.build)) return;
+    availableBuild = m[1];
+    if (dismissedBuild === availableBuild) return;
+    $('update-message').textContent = 'Version ' + availableBuild + ' is ready. Your answers will be saved before updating.';
+    $('update-banner').hidden = false;
+  } catch(e) { /* Offline, file access, and temporary network errors are normal. */ }
+  finally { updateCheckBusy = false; }
+}
+function applyUpdate(){
+  captureVisibleFields();
+  if (!persist()) {
+    say('Update paused: local saving is unavailable. Export a JSON backup first.');
+    return;
+  }
+  // Reload without the cache-busting check parameter; request fresh HTML.
+  const url = new URL(location.href);
+  url.searchParams.set('_updated', availableBuild || String(Date.now()));
+  location.replace(url.href);
+}
+function initUpdateChecks(){
+  $('update-now').addEventListener('click', applyUpdate);
+  $('update-later').addEventListener('click', () => {
+    dismissedBuild = availableBuild; $('update-banner').hidden = true;
+  });
+  if (!hostedApp()) return; // standalone offline file has no server to poll
+  setTimeout(checkForUpdate, 5000);
+  setInterval(checkForUpdate, 60000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') checkForUpdate();
+  });
+  addEventListener('online', checkForUpdate);
+}
+
+/* =============================================================================
+   3. ACCESSIBILITY CONTROLS (A11Y-2)
+   ============================================================================= */
+function setTheme(t){
+  theme = t; document.documentElement.setAttribute("data-theme", t);
+  THEMES.forEach(x => { $("th-"+x).classList.toggle("on", x === t); $("th-"+x).setAttribute("aria-pressed", x === t) });
+  store("Theme", t);
+}
+function applyFont(){ document.documentElement.style.fontSize = fp + "%"; $("fsd").textContent = fp + "%" }
+function setFont(d){ const i = FONTS.indexOf(fp) + d; if (i < 0 || i >= FONTS.length) return; fp = FONTS[i]; applyFont(); store("Font", fp); say("Text size " + fp + " percent") }
+function setDys(v){ dys = v; document.body.classList.toggle("dys", v); $("dys").classList.toggle("on", v); $("dys").setAttribute("aria-pressed", v); store("Dys", v) }
+
+/* =============================================================================
+   4. TABS + PANEL  (A11Y-7, A11Y-5)
+   ============================================================================= */
+function drawTabs(){
+  $("tabs").innerHTML = TABS.map((t, i) =>
+    `<button type="button" role="tab" id="t${i}" aria-controls="panel" aria-selected="${i === cur}" tabindex="${i === cur ? 0 : -1}">${ic(t.icon, t.fb)}${esc(t.title)}</button>`).join("");
+  TABS.forEach((t, i) => {
+    const b = $("t" + i);
+    b.onclick = () => openTab(i);
+    b.onkeydown = e => {                                    // roving tabindex keys
+      const n = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : e.key === "Home" ? 0 : e.key === "End" ? TABS.length - 1 : null;
+      if (n === null) return; e.preventDefault(); openTab((n + TABS.length) % TABS.length, true);
+    };
+  });
+}
+function openTab(i, focus){ flushSave(); stopMic(); stopTTS(); cur = i; drawTabs(); drawPanel(); if (focus) $("t" + i).focus() }
+/* A11Y-5: real <label for>, hint linked with aria-describedby */
+function field(f){
+  const id = "f-" + f.k, d = `id="${id}" data-k="${f.k}" aria-describedby="h-${f.k}"`;
+  const chips = f.starters ? `<div class="sel"><label for="s-${f.k}">Add a starter (keyboard: arrows to browse, Enter to add)</label><select id="s-${f.k}" data-s="${f.k}"><option value="">Choose a starter…</option>${f.starters.map((t, i) => `<option value="${i}">${esc(t)}</option>`).join("")}</select></div>` : "";
+  return `<label class="f" for="${id}">${esc(f.label)}<span class="hint" id="h-${f.k}">${esc(f.hint || "")}</span></label>` + chips +
+    (f.rows ? `<textarea ${d} rows="${f.rows}">${esc(data[f.k])}</textarea>` : `<input type="text" ${d} value="${esc(data[f.k])}">`);
+}
+
+/* =============================================================================
+   LESSON-SPECIFIC TEACHING CONTENT + INTERACTIVE STARTERS
+   ============================================================================= */
+const LESSON_CASES = {
+  part1: [
+    ["Stage management", "A team is late arriving at the venue. The stage manager must reorganise the setup, brief the crew and protect the match start time.", "Useful skills: prioritising, communication, scheduling and decision-making."],
+    ["Broadcast transition", "The stream overlay does not update between matches. The organiser must coordinate with the broadcast operator without confusing the audience.", "Useful skills: technical awareness, calm communication and problem-solving."],
+    ["Player conflict", "Two players dispute a result while the next match is waiting. The organiser must follow the event rules and communicate a fair decision.", "Useful skills: conflict resolution, rule knowledge and impartiality."]
+  ],
+  part2: [
+    ["Briefing under pressure", "A student gives a 60-second tournament briefing. They speak clearly at first but rush the match rules and do not check that the team understands.", "Observation can record pace, clarity, structure and audience checking."],
+    ["Equipment handover", "A peer reports that the student labelled cables and checked controllers before the event, but did not tell the broadcast team that a station was unavailable.", "Peer appraisal reveals teamwork and communication beyond the task itself."],
+    ["Self-reflection", "The student says they felt confident because the briefing was prepared, but admits they avoided questions because they were worried about giving the wrong answer.", "Self-analysis can reveal confidence, motives and perceived barriers."]
+  ],
+  part3: [
+    ["Technical gap", "Your audit shows low confidence in broadcast software. During observation, you needed repeated help changing scenes in OBS.", "Possible action: practise a repeatable scene-change workflow, shadow a broadcast operator and record successful transitions."],
+    ["Communication gap", "You rated your communication highly, but peers said your instructions were too fast and lacked a clear order.", "Possible action: use a briefing structure, rehearse with a timer and request feedback from different listeners."],
+    ["Organisation gap", "You understand tournament brackets but missed a schedule change during a practice event.", "Possible action: maintain a live run sheet, practise contingency updates and review timing with an event lead."]
+  ]
+};
+function caseCards(which){
+  return `<div class="lesson-grid">${LESSON_CASES[which].map((c,i)=>`<article class="lesson-card"><h3>Case study ${i+1}: ${esc(c[0])}</h3><p>${esc(c[1])}</p><p><strong>What this demonstrates:</strong> ${esc(c[2])}</p></article>`).join("")}</div>`;
+}
+function renderCustom(t){
+  if(!t.custom) return "";
+  if(t.custom==="part1") return `
+    <div class="task-box"><h3>5-minute starter · <a href="unit15-starter-1-scale-calibration.html">Scale calibration lab ↗</a></h3>
+      <p><strong>Likert scale</strong> measures agreement with a statement on a symmetric 5-point scale. It is useful for confidence or attitudes, but it does not prove that someone can perform the skill.</p>
+      <p><strong>Semantic differential</strong> measures a position between two bipolar adjectives, such as Ineffective 1 → 5 Effective. It captures a perception or quality rather than agreement. Always read the ends first — the positive adjective can sit at either end.</p>
+      <p class="small-note">Try the controls below. Notice that a Likert response is an agreement choice, while the semantic differential is a position between contrasting words.</p>
+    </div>
+    <div class="activity"><h3>Interactive scale calibration</h3>
+      <label for="demo-likert">I feel confident managing a live event schedule.</label>
+      <select id="demo-likert"><option value="1">1 · Strongly disagree</option><option value="2">2 · Disagree</option><option value="3" selected>3 · Neither agree nor disagree</option><option value="4">4 · Agree</option><option value="5">5 · Strongly agree</option></select>
+      <label for="demo-semantic">My communication during a live event is…</label>
+      <div class="scale-ends"><span>1 · Unclear</span><span>5 · Clear</span></div>
+      <input id="demo-semantic" type="range" min="1" max="5" value="3" step="1">
+      <p class="small-note" id="scale-feedback" aria-live="polite">Likert = agreement. Semantic differential = position between opposite descriptors.</p>
+    </div>
+    <h3>Core knowledge · What does an esports organiser do?</h3>
+    <p>An esports event organiser coordinates the people, equipment, schedule and systems needed to deliver an event. A Stage Manager has to keep the live stage running safely and on time, coordinate with players and crew, respond to problems and communicate decisions.</p>
+    <h3>The organiser's character sheet · Stage 1: Identify</h3>
+    <div class="lesson-grid">
+      <article class="lesson-card"><h3>Hard skills (technical)</h3><p>Logistical planning &amp; resource allocation · budgeting &amp; financial management · health &amp; safety compliance and risk assessment · tournament bracket software proficiency.</p></article>
+      <article class="lesson-card"><h3>Soft skills (interpersonal)</h3><p>Communication &amp; negotiation · leadership &amp; team coordination · problem-solving &amp; conflict resolution · resilience under pressure.</p></article>
+      <article class="lesson-card"><h3>The 4-stage audit process</h3><p><strong>1</strong> Identify what the role demands · <strong>2</strong> Assess with Likert &amp; semantic surveys · <strong>3</strong> Analyse the gap · <strong>4</strong> Upgrade with a targeted plan.</p></article>
+    </div>
+    <div class="lesson-grid">
+      <article class="lesson-card"><h3>Quantitative methods</h3><p>Collect numerical data that can be compared. A rating scale can show patterns across several skills or across time.</p><p><strong>Limitation:</strong> a score alone does not explain why a person chose it.</p></article>
+      <article class="lesson-card"><h3>Likert scale · 1–5</h3><p>1 Strongly disagree · 2 Disagree · 3 Neither agree nor disagree · 4 Agree · 5 Strongly agree.</p><p>Example: “I can keep a tournament schedule up to date.”</p></article>
+      <article class="lesson-card"><h3>Semantic differential · 1–5</h3><p>Use opposite adjective pairs, such as Calm ↔ Anxious, Decisive ↔ Indecisive or Ineffective ↔ Effective, at each end of a 5-point scale.</p><p>Example: rate how your leadership feels during a live final.</p></article>
+    </div>
+    <h3>Three esports situations to consider</h3>${caseCards("part1")}
+    <div class="task-box"><h3>20–25-minute practical · Build your baseline</h3>
+      <ol><li>Complete the two Likert statements and two semantic differential ratings in the form below.</li><li>Use the ratings to identify a current strength and an area for development.</li><li>Write what the numerical results suggest, and remember that Part 2 will test the scores against other evidence.</li></ol>
+      <p><strong>Output:</strong> a four-item quantitative audit and a recorded personal baseline for the Stage Manager role.</p>
+    </div>`;
+  if(t.custom==="part2") return `
+    <div class="task-box"><h3>5-minute starter · <a href="unit15-starter-2-360-classifier.html">360° evidence classifier ↗</a></h3>
+      <p>Numbers tell you WHAT your skill level is; qualitative evidence tells you HOW and WHY. Classify each evidence snippet by its main collection method. Choose from Direct observation, Structured questionnaire, 360-degree appraisal or Self-analysis.</p>
+    </div>
+    <div class="activity"><h3>Classify the evidence</h3>
+      ${[
+        ["A supervisor records that you lost track of the match timer during Game 2.","Direct observation"],
+        ["You answer a set of open and closed questions about your event-planning confidence.","Structured questionnaire"],
+        ["A supervisor, two peers and a crew member provide feedback on your communication.","360-degree appraisal"],
+        ["You review your own performance against the skills expected of a Stage Manager.","Self-analysis"],
+        ["A tutor watches you set up the stage and records how you solve a cable problem.","Direct observation"],
+        ["Ratings from your supervisor, two peers and a junior volunteer are combined into one report on your leadership.","360-degree appraisal"]
+      ].map((x,i)=>`<div class="scenario"><strong>${i+1}. ${esc(x[0])}</strong><label for="classify-${i}">Evidence type</label><select id="classify-${i}" data-k="classify_${i}"><option value="">Choose a category…</option><option>Direct observation</option><option>Structured questionnaire</option><option>360-degree appraisal</option><option>Self-analysis</option></select><p class="small-note" id="classify-result-${i}"></p></div>`).join("")}
+      <button type="button" class="alt" id="check-classification">Check my classifications</button>
+      <p id="classification-score" aria-live="polite" class="small-note"></p>
+    </div>
+    <h3>Core knowledge · Four qualitative methods</h3>
+    <div class="lesson-grid">
+      <article class="lesson-card"><h3>Spectator Mode · direct observation</h3><p>Someone watches behaviour during a real or simulated task. It can capture composure, non-verbal communication and practical problem-solving. Watch for time management, interpersonal interactions and negotiation.</p><p><strong>Example:</strong> a tutor records whether you check the stage and brief the crew before doors open.</p></article>
+      <article class="lesson-card"><h3>Intel Logs · structured questionnaires</h3><p>Closed-ended questions yield basic facts (“Did the event start on time? Y/N”); open-ended questions yield detailed feedback and context. Use clear questions linked to specific duties.</p><p><strong>Example:</strong> “Describe how you handled the delay in the grand finals.”</p></article>
+      <article class="lesson-card"><h3>Squad Review · 360-degree appraisal</h3><p>Feedback comes from above, beside and below — supervisors, peers and subordinates. Multiple viewpoints reduce individual bias and prevent blind spots in your audit.</p><p><strong>Example:</strong> a peer, tutor and broadcast operator each comment on your communication.</p></article>
+      <article class="lesson-card"><h3>Mirror Match · self-analysis</h3><p>The hardest boss: it requires brutal honesty about your own performance. You reflect systematically on your strengths and weaknesses against the requirements of the role.</p><p><strong>Example:</strong> compare your confidence rating with what happened during a timed briefing.</p></article>
+    </div>
+    <h3>Three esports situations to consider</h3>${caseCards("part2")}
+    <div class="task-box"><h3>20–25-minute practical · Qualitative cross-validation</h3>
+      <ol><li>Work in pairs. Student A delivers a 60-second esports tournament briefing; Student B completes an observation checklist.</li><li>Swap roles and repeat.</li><li>Complete a peer appraisal and your own self-analysis.</li><li>Compare the findings with the Part 1 numerical baseline. Identify where evidence agrees and where it conflicts.</li></ol>
+      <p><strong>Output:</strong> observation notes, peer appraisal and a reasoned explanation of what the qualitative evidence adds to the scores.</p>
+    </div>`;
+  if(t.custom==="part3") return `
+    <div class="task-box"><h3>5-minute starter · <a href="unit15-starter-3-barrier-breaker.html">Barrier breaker planner ↗</a></h3>
+      <p>Choose a skill gap, measure it (Target − Current = Barrier), identify what is stopping you developing it, then spend cheat codes on a time-bound plan.</p>
+    </div>
+    <div class="activity"><h3>Gap analysis · Target − Current = Barrier</h3>
+      <p>You cannot draw a reasoned conclusion (D1) if you do not precisely measure the size of your skill gap. Example: logistics target 5 − your current 3 = a 2-point barrier.</p>
+      <p class="small-note" id="gap-calc" aria-live="polite">Set the target and your current level in the form below to calculate your barrier.</p>
+    </div>
+    <div class="activity"><h3>Quick action planner</h3>
+      <label for="quick-gap">Example skill deficit</label>
+      <select id="quick-gap"><option>Operating the OBS stream switcher</option><option>Giving clear live announcements</option><option>Managing tournament schedules</option><option>Resolving player disputes</option></select>
+      <label for="quick-barrier">Main barrier</label>
+      <select id="quick-barrier"><option>Limited access to equipment or software</option><option>Lack of practical experience</option><option>Low confidence under pressure</option><option>Limited time to practise</option></select>
+      <label for="quick-action">Choose a targeted action (cheat codes: ⚡ certification closes hard-skill gaps · 🛡 mentorship develops soft skills · ★ live simulation stress-tests adaptive skills)</label>
+      <select id="quick-action"><option>★ Practise a repeatable workflow and record each attempt</option><option>🛡 Shadow an experienced event or broadcast lead</option><option>🛡 Rehearse with a peer and request structured feedback</option><option>⚡ Complete relevant guided training or a qualification</option></select>
+      <p id="quick-plan-output" aria-live="polite" class="small-note">Your selected action will appear here.</p>
+    </div>
+    <h3>Core knowledge · Triangulation and evaluation</h3>
+    <p><strong>Triangulation</strong> means combining different forms of evidence to build a more reliable picture. In this lesson, compare your self-ratings, observation notes, peer appraisal and self-analysis. Do not simply average the scores: explain why evidence may agree or disagree.</p>
+    <div class="lesson-grid">
+      <article class="lesson-card"><h3>Identify the barrier</h3><p>Be specific about what is preventing progress: lack of experience, limited access to software, anxiety during public announcements or insufficient practice time.</p></article>
+      <article class="lesson-card"><h3>Choose a response</h3><p>Match the action to the barrier. For example, shadowing may address lack of experience; rehearsal and feedback may address communication confidence.</p></article>
+      <article class="lesson-card"><h3>Evaluate the outcome</h3><p>Set a timescale and a way to measure progress. “Get better at OBS” is vague; “complete five scene-change rehearsals without support by the end of the month” is measurable.</p></article>
+    </div>
+    <h3>Three esports situations to consider</h3>${caseCards("part3")}
+    <div class="task-box"><h3>The D1 formula</h3>
+      <p><strong>Triangulated data evidence + identified skill barrier + targeted training plan = reasoned career conclusion.</strong> Link your current audited gaps to a future career goal, and keep the plan specific, actionable and time-bound.</p>
+      <p>✘ <strong>Game Over (Pass-level writing):</strong> “I need to get better at communication because I rated myself a 2.” — too basic: one data source, no barrier, no plan.</p>
+      <p>✔ <strong>High Score (Distinction-level writing):</strong> “My Likert scale showed overconfidence, but peer appraisals highlighted a breakdown in my team communication during the live event. To support my career progression as an Event Manager, I must complete leadership communication drills prior to Q3.”</p>
+    </div>
+    <h3>BTEC Learning Aim A · What the grade criteria expect</h3>
+    <div class="grade-grid">
+      <article class="grade"><strong>Pass · P1 &amp; P2</strong><p>Explain the role and skills of an esports organiser. Complete a personal skills audit identifying suitability and clearly detail the methods used to collect evidence.</p></article>
+      <article class="grade"><strong>Merit · M1</strong><p>Assess your personal skills against the organiser requirements and identify specific areas that need development.</p></article>
+      <article class="grade"><strong>Distinction · D1</strong><p>Critically evaluate your skills and the importance of the skills you possess. Explain how to overcome barriers and give supported judgements about the training plan required.</p></article>
+    </div>
+    <div class="task-box"><h3>20–25-minute practical · Final triangulated career roadmap</h3>
+      <ol><li>Combine your Part 1 and Part 2 evidence in the summary field below.</li><li>Select the single most important skill deficit.</li><li>Explain why the skill matters to an organiser and what barrier you face.</li><li>Specify training, practice, shadowing or qualifications, with a timescale and success measure.</li><li>Finish with a supported judgement about your suitability and next steps.</li></ol>
+      <p><strong>Output:</strong> a triangulated skills summary and a formal D1 career preparation and training plan.</p>
+    </div>`;
+  return "";
+}
+function bindCustom(t){
+  if(t.custom==="part1"){
+    const update=()=>{const l=$("demo-likert"),s=$("demo-semantic"),o=$("scale-feedback");if(l&&s&&o)o.textContent=`Likert response: ${l.options[l.selectedIndex].text}. Semantic differential: ${s.value}/5 (${s.value<=2?"closer to Unclear":s.value==3?"midpoint":"closer to Clear"}). These are different kinds of measurement.`};
+    $("demo-likert")?.addEventListener("change",update);$("demo-semantic")?.addEventListener("input",update);
+  }
+  if(t.custom==="part2"){
+    $("check-classification")?.addEventListener("click",()=>{
+      const answers=["Direct observation","Structured questionnaire","360-degree appraisal","Self-analysis","Direct observation","360-degree appraisal"];
+      let score=0;answers.forEach((a,i)=>{const el=$("classify-"+i),r=$("classify-result-"+i);if(el){const ok=el.value===a;if(ok)score++;r.textContent=el.value?(ok?"✓ Correct":`Not quite. Suggested answer: ${a}`):`No answer yet. Suggested answer: ${a}`;}});
+      $("classification-score").textContent=`You classified ${score} of 6 correctly. Review the explanations above for any you missed.`;
+      say(`Classification check: ${score} out of 6 correct.`);
+    });
+  }
+  if(t.custom==="part3"){
+    const update=()=>{const gap=$("quick-gap"),bar=$("quick-barrier"),act=$("quick-action"),out=$("quick-plan-output");if(gap&&bar&&act&&out)out.textContent=`For ${gap.value.toLowerCase()}, the barrier is ${bar.value.toLowerCase()}. A suitable next step is to: ${act.value.toLowerCase()}. Add a timescale and success measure to make this a development target.`;
+      const gt=$("f-skill_target"),gc=$("f-skill_current"),gcEl=$("gap-calc");
+      if(gt&&gc&&gcEl){const tv=+gt.value,cv=+gc.value;
+        gcEl.textContent=(tv&&cv)?`Your gap analysis: target ${tv} − current ${cv} = a ${Math.max(0,tv-cv)}-point barrier. ${tv-cv>0?"Name this barrier precisely and spend cheat codes to close it.":"A 0-point gap means no barrier to analyse — set your real audited score."}`:"Set the target and your current level to calculate your barrier."}};
+    ["quick-gap","quick-barrier","quick-action","f-skill_target","f-skill_current"].forEach(id=>$(id)?.addEventListener("change",update));
+    update();
+  }
+}
+
+function drawPanel(){
+  const t = TABS[cur];
+  $("panel").setAttribute("aria-labelledby", "t" + cur);
+  $("panel").innerHTML = `<h2>${esc(t.title)}</h2><p>${esc(t.intro)}</p>` + renderCustom(t) + (t.sources ? sourceBlock(t.sources, t) : "") + (t.reflect
+    ? `<div class="ref">${t.fields.map(f => `<div class="rc ${f.cls}">${field(f)}</div>`).join("")}</div><p class="hint cite">${esc(t.cite)}</p>`   // colour + words, never colour alone
+    : t.fields.map(field).join(""));
+
+  if(t.custom==="part1"){
+    const ratingFields=[
+      ["stage_likert_1",["1 · Strongly disagree","2 · Disagree","3 · Neither agree nor disagree","4 · Agree","5 · Strongly agree"]],
+      ["stage_likert_2",["1 · Strongly disagree","2 · Disagree","3 · Neither agree nor disagree","4 · Agree","5 · Strongly agree"]],
+      ["stage_semantic_1",["1 · Unclear","2","3","4","5 · Clear"]],
+      ["stage_semantic_2",["1 · Reactive","2","3","4","5 · Proactive"]]
+    ];
+    ratingFields.forEach(([key,opts])=>{
+      const old=$("f-"+key); if(!old)return;
+      const sel=document.createElement("select");sel.id=old.id;sel.dataset.k=key;sel.setAttribute("aria-describedby","h-"+key);
+      const blank=document.createElement("option");blank.value="";blank.textContent="Choose a rating…";sel.append(blank);
+      opts.forEach((v,i)=>{const o=document.createElement("option");o.value=String(i+1);o.textContent=v;if(String(data[key]||"")===o.value)o.selected=true;sel.append(o)});
+      old.replaceWith(sel);
+    });
+  }
+  if(t.custom=="part3"){
+    ["skill_target","skill_current"].forEach(key=>{
+      const old=$("f-"+key); if(!old)return;
+      const sel=document.createElement("select");sel.id=old.id;sel.dataset.k=key;sel.setAttribute("aria-describedby","h-"+key);
+      const blank=document.createElement("option");blank.value="";blank.textContent="Choose a level…";sel.append(blank);
+      [1,2,3,4,5].forEach(v=>{const o=document.createElement("option");o.value=String(v);o.textContent=v+(v==5?" · industry standard":v==3?" · competent":v<=2?" · developing":"");if(String(data[key]||"")===o.value)o.selected=true;sel.append(o)});
+      old.replaceWith(sel);
+    });
+  }
+
+  qa($("panel"), "[data-k]").forEach(el => {
+    el.addEventListener("input", () => { data[el.dataset.k] = el.value; scheduleSave(); });
+    el.addEventListener("change", () => { data[el.dataset.k] = el.value; persist(); });
+  });
+  qa($("panel"), "select[data-s]").forEach(sel => {
+    const add = () => { if (sel.value === "") return; insertStarter($("f-" + sel.dataset.s), FIELDS.find(x => x.k === sel.dataset.s).starters[+sel.value]); sel.value = ""; sel._nav = false };
+    /* Browsers fire "change" on every arrow press. Ignore those so keyboard users can browse; Enter adds. Mouse/touch picks add on change. */
+    sel.onpointerdown = () => { sel._nav = false };
+    sel.onkeydown = e => { if (["ArrowUp","ArrowDown","Home","End","PageUp","PageDown"].includes(e.key)) sel._nav = true; else if (e.key === "Enter"){ e.preventDefault(); add() } };
+    sel.onchange = () => { if (!sel._nav) add() };
+    sel.onblur = () => { sel._nav = false; sel.value = "" };
+  });
+  addMics(); bindSources(); bindCustom(t); drawNav();   // NAV-1: keep drawNav() last so custom widgets stay above the buttons
+}
+/* NAV-1: Back / Next between tabs. Labels name the destination. Last tab offers Export.
+   Focus moves to the new panel, then the tab strip is scrolled into view. */
+function drawNav(){
+  const p = cur > 0 ? TABS[cur - 1] : null, n = cur < TABS.length - 1 ? TABS[cur + 1] : null;
+  $("panel").insertAdjacentHTML("beforeend", `<div class="row pnav" id="pnav">` +
+    (p ? `<button type="button" class="alt" data-nav="-1"><span aria-hidden="true">\u2190</span> Back: ${esc(p.title)}</button>` : "<span></span>") +
+    (n ? `<button type="button" data-nav="1">Next: ${esc(n.title)} <span aria-hidden="true">\u2192</span></button>` : `<button type="button" data-nav="x">Done: export your work\u2026</button>`) + `</div>`);
+  qa($("pnav"), "button").forEach(b => b.onclick = () => { if (b.dataset.nav === "x") return $("xopen").click(); stepTab(+b.dataset.nav) });
+}
+function stepTab(d){ openTab(cur + d); $("panel").focus({preventScroll: true}); $("tabs").scrollIntoView({block: "start"}) }
+/* STARTER-1: APPEND a sentence starter (never overwrite), move focus to the box, announce it */
+function insertStarter(el, t){
+  const v = el.value, sep = v && !/\s$/.test(v) ? " " : "";
+  el.value = v + sep + t + " "; el.focus(); el.setSelectionRange(el.value.length, el.value.length);
+  el.dispatchEvent(new Event("input")); say("Added: " + t.replace(/\.+$/, ""));
+}
+
+/* =============================================================================
+   5. READ ALOUD (VOICE-1)  - add custom speech by extending readText()
+   ============================================================================= */
+const hasTTS = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+function readText(){
+  const t = TABS[cur];
+  return [t.title, t.intro].concat(t.fields.map(f => f.label + ". " + (g(f.k) || "empty"))).map(x => /[.?!]$/.test(x) ? x : x + ".").join(" ");   // tidy pauses
+}
+function speak(txt){
+  if (!hasTTS) return say("Read aloud is not available in this browser.");
+  speechSynthesis.cancel(); $("pst").textContent = "Pause";
+  const u = new SpeechSynthesisUtterance(txt); u.rate = spd; u.lang = document.documentElement.lang || "en-GB";
+  speechSynthesis.speak(u);
+}
+function stopTTS(){ if (hasTTS) speechSynthesis.cancel(); $("pst").textContent = "Pause" }
+
+/* =============================================================================
+   6. DICTATION (VOICE-2)  - a mic button is auto-added after every text field.
+      Opt a field out with data-nomic="1".
+   ============================================================================= */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, recBtn = null;
+const micIdle = b => { b.setAttribute("aria-pressed", "false"); b.querySelector("span").textContent = "Dictate" };
+function stopMic(){ if (rec){ const r = rec; rec = null; try { r.stop() } catch (e) {} } if (recBtn){ micIdle(recBtn); recBtn = null } }
+const labelOf = el => { const l = document.querySelector(`label[for="${el.id}"]`); return l ? l.childNodes[0].textContent : "this field" };
+function toggleMic(el, b){
+  if (recBtn === b){ stopMic(); return say("Stopped listening") }
+  stopMic();
+  const r = new SR(), base = el.value, sep = base && !/\s$/.test(base) ? " " : "";
+  r.lang = navigator.language || "en-GB"; r.interimResults = true; r.continuous = false;
+  r.onresult = e => { let t = ""; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; el.value = base + sep + t; el.dispatchEvent(new Event("input")) };
+  r.onerror = e => say(e.error === "not-allowed" || e.error === "service-not-allowed" ? "The microphone is blocked here. Allow it in your browser settings, or use the microphone key on your keyboard." : e.error === "no-speech" ? "I did not hear anything. Tap Dictate and try again." : "Dictation stopped (" + e.error + ").");
+  r.onend = () => { if (rec === r){ rec = null; recBtn = null } micIdle(b) };
+  try { r.start() } catch (e) { return say("Dictation could not start.") }
+  rec = r; recBtn = b; b.setAttribute("aria-pressed", "true"); b.querySelector("span").textContent = "Stop";
+  say("Listening. Speak now, then tap Dictate again for more.");
+}
+function addMics(){
+  if (!SR) return;
+  qa($("panel"), "textarea,input[type=text]").forEach(el => {
+    if (el.dataset.nomic) return;
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "alt mic"; b.setAttribute("aria-pressed", "false");
+    b.setAttribute("aria-label", "Dictate into " + labelOf(el));
+    b.innerHTML = ic("microphone", "🎤") + "<span>Dictate</span>";
+    const w = document.createElement("div"); w.className = "ig";      // attach button to the field as one group
+    el.parentNode.insertBefore(w, el); w.append(el, b); b.onclick = () => toggleMic(el, b);
+  });
+}
+
+/* =============================================================================
+   7. EXPORT MODEL (EXP-2)  - the ONE shape every exporter reads.
+      {title, sections:[{h, rows:[[label, value], ...]}]}
+   ============================================================================= */
+function model(){
+  const m = {title: g("student_name") ? `${CFG.title} · ${g("student_name")}` : CFG.title,
+    sections: TABS.map(t => ({h: t.title, rows: t.fields.map(f => [f.label, g(f.k) || "(empty)"])}))};
+  /* REF-6: one extra section, so every exporter includes the list for free. */
+  if (refs().length) m.sections.push({h: "References", rows: refs().map((r, i) => [String(i + 1), formatReference(r)])});
+  return m;
+}
+const stamp = () => new Date().toISOString().slice(0, 10);
+const fileName = ext => `${CFG.file}-${stamp()}.${ext}`;           // EXP-4
+
+function md(){ const m = model(); return "# " + m.title + "\n\n" + m.sections.map(s => "## " + s.h + "\n\n" + s.rows.map(r => "**" + r[0] + "**\n\n" + r[1]).join("\n\n")).join("\n\n") + "\n" }
+/* EXP-4: guard against spreadsheet formula injection (=,+,-,@) + UTF-8 BOM for Excel */
+const cell = v => { v = String(v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"' };
+function csv(){ const m = model(), o = [["Section","Field","Value"].map(cell).join(",")]; m.sections.forEach(s => s.rows.forEach(r => o.push([s.h, r[0], r[1]].map(cell).join(",")))); return "\uFEFF" + o.join("\r\n") + "\r\n" }
+
+/* --- DOCX: zero-dependency (own ZIP writer, stored/no compression). Works offline. --- */
+const CRC = (() => { const t = []; for (let n = 0; n < 256; n++){ let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0 } return t })();
+const crc32 = u => { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0 };
+function zipBlob(files, mime){                                  // files: [[path, text], ...]
+  const enc = new TextEncoder(), parts = [], cd = []; let off = 0;
+  files.forEach(f => {
+    const name = enc.encode(f[0]), d = enc.encode(f[1]), crc = crc32(d);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(12, 0x21, true);
+    h.setUint32(14, crc, true); h.setUint32(18, d.length, true); h.setUint32(22, d.length, true); h.setUint16(26, name.length, true);
+    parts.push(h.buffer, name, d);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(14, 0x21, true);
+    c.setUint32(16, crc, true); c.setUint32(20, d.length, true); c.setUint32(24, d.length, true); c.setUint16(28, name.length, true); c.setUint32(42, off, true);
+    cd.push(c.buffer, name); off += 30 + name.length + d.length;
+  });
+  let len = 0; cd.forEach(b => len += b.byteLength);
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, len, true); e.setUint32(16, off, true);
+  return new Blob(parts.concat(cd, [e.buffer]), {type: mime});
+}
+const xe = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "");
+const wp = (t, o = {}) => String(t).split(/\r?\n/).map(l => `<w:p><w:r><w:rPr>${o.b ? "<w:b/>" : ""}${o.c ? `<w:color w:val="${o.c}"/>` : ""}<w:sz w:val="${o.sz || 22}"/></w:rPr><w:t xml:space="preserve">${xe(l)}</w:t></w:r></w:p>`).join("");
+const wt = rows => `<w:tbl><w:tblPr><w:tblW w:w="9000" w:type="dxa"/><w:tblBorders>${["top","left","bottom","right","insideH","insideV"].map(b => `<w:${b} w:val="single" w:sz="4" w:color="94A3B8"/>`).join("")}</w:tblBorders></w:tblPr><w:tblGrid><w:gridCol w:w="2400"/><w:gridCol w:w="6600"/></w:tblGrid>${rows.map(r => `<w:tr>${r.map((c, i) => `<w:tc><w:tcPr><w:tcW w:w="${i ? 6600 : 2400}" w:type="dxa"/></w:tcPr>${wp(c, {b: !i})}</w:tc>`).join("")}</w:tr>`).join("")}</w:tbl>`;
+function docx(){
+  const m = model(), X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const body = wp(m.title, {b: 1, sz: 44}) + m.sections.map(s => wp(s.h, {b: 1, sz: 30, c: "0E7490"}) + wt(s.rows) + wp("")).join("");
+  return zipBlob([
+    ["[Content_Types].xml", X + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'],
+    ["_rels/.rels", X + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],
+    ["word/document.xml", X + '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + body + '</w:body></w:document>']
+  ], "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+}
+
+/* --- PPTX via PptxGenJS (CDN). autoPage splits long tables across slides. --- */
+function pptx(){
+  const m = model(), p = new PptxGenJS(); p.layout = "LAYOUT_WIDE";
+  const H = t => ({text: t, options: {bold: true, color: "FFFFFF", fill: {color: "0E7490"}}});
+  const t = p.addSlide(); t.background = {color: "0B0F1A"};
+  t.addText(m.title, {x: .6, y: 2.4, w: 12, h: 1, fontSize: 40, bold: true, color: "FFFFFF", fontFace: "Calibri"});
+  t.addText(CFG.title, {x: .6, y: 3.5, w: 12, h: .8, fontSize: 20, color: "00E5FF", fontFace: "Calibri"});
+  m.sections.forEach(s => {
+    const a = p.addSlide();
+    a.addText(s.h, {x: .5, y: .25, w: 12.3, h: .7, fontSize: 26, bold: true, color: "0F172A", fontFace: "Calibri"});
+    a.addTable([[H("Field"), H("Response")]].concat(s.rows.map(r => [{text: r[0], options: {bold: true}}, {text: r[1]}])),
+      {x: .5, y: 1.1, w: 12.3, colW: [2.8, 9.5], fontSize: 12, fontFace: "Calibri", color: "0F172A", border: {type: "solid", color: "94A3B8", pt: 1}, valign: "top", autoPage: true});
+  });
+  return p.write({outputType: "blob"});
+}
+
+/* --- PDF via jsPDF (CDN). Latin text only. Page break handled by room(). --- */
+function pdf(){
+  const m = model(), d = new window.jspdf.jsPDF({unit: "mm", format: "a4"}), L = 15, W = 180; let y = 20;
+  const room = h => { if (y + h > 282){ d.addPage(); y = 20 } };
+  d.setFont("helvetica", "bold"); d.setFontSize(20); d.setTextColor(14, 116, 144);
+  d.splitTextToSize(m.title, W).forEach(l => { room(9); d.text(l, L, y); y += 9 }); y += 4;
+  m.sections.forEach(s => {
+    room(14); d.setFont("helvetica", "bold"); d.setFontSize(14); d.setTextColor(14, 116, 144); d.text(s.h, L, y); y += 8;
+    s.rows.forEach(r => {
+      d.setFontSize(11); d.setTextColor(30); d.setFont("helvetica", "bold"); room(6); d.text(r[0], L, y); y += 5.5;
+      d.setFont("helvetica", "normal"); d.splitTextToSize(r[1], W).forEach(l => { room(5.5); d.text(l, L, y); y += 5.5 }); y += 2;
+    }); y += 4;
+  });
+  return d.output("blob");
+}
+
+/* =============================================================================
+   8. EXPORT PIPELINE (EXP-1, EXP-3, EXP-4, EXP-5)
+      To add a format: add one entry here. The dialog builds itself.
+      lib() = readiness check for CDN-backed formats.
+   ============================================================================= */
+const EXPORTS = [
+  {id:"pptx", label:"PowerPoint (.pptx)", desc:"Title slide and one slide per section", ic:"file-powerpoint", fb:"▦", lib:() => window.PptxGenJS, build:pptx},
+  {id:"docx", label:"Word (.docx)",       desc:"Report with a table per section",       ic:"file-word",       fb:"📝", build:docx},
+  {id:"pdf",  label:"PDF (.pdf)",         desc:"Ready to print or share",               ic:"file-pdf",        fb:"📕", lib:() => window.jspdf, build:pdf},
+  {id:"csv",  label:"CSV (.csv)",         desc:"Opens in Excel or Google Sheets",       ic:"file-csv",        fb:"▤",  build:() => new Blob([csv()], {type:"text/csv;charset=utf-8"})},
+  {id:"md",   label:"Markdown (.md)",     desc:"Plain text with headings",              ic:"file-lines",      fb:"📄", build:() => new Blob([md()], {type:"text/markdown;charset=utf-8"})}
+];
+/* EXP-5: host "downloads" capability if present (hosted pages), else Blob + <a download> */
+function save(name, body){
+  if (dl) return dl.save({filename: name, data: body}).then(() => say("Saved " + name), e => say(e && e.code === "declined" ? "Save cancelled." : "This view could not save the file."));
+  try {
+    const b = body instanceof Blob ? body : new Blob([body], {type: "text/plain;charset=utf-8"}), a = document.createElement("a");
+    a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000); say("Saved " + name);
+  } catch (e) { say("This view could not save the file.") }
+}
+function runExport(x){
+  if (!started()) return say("Fill in part of the form first.");
+  if (x.lib && !x.lib()) return say(x.label + " is still loading or was blocked. Try again, or choose another format.");
+  Promise.resolve().then(x.build).then(b => save(fileName(x.id), b)).catch(e => { console.warn(e); say("Could not build the " + x.id.toUpperCase() + " file.") });
+}
+function copyText(){
+  if (!started()) return say("Fill in part of the form first.");
+  if (navigator.clipboard) navigator.clipboard.writeText(md()).then(() => say("Copied to clipboard"), () => say("Could not copy"));
+  else say("Copy is not available in this browser.");
+}
+
+/* --- DATA-4: backup / restore. Validate EVERYTHING that comes in. --- */
+function backup(){
+  if (!started()) return say("Nothing to back up yet.");
+  save(`${CFG.file}-backup-${stamp()}.json`, new Blob([JSON.stringify({app: CFG.pfx, version: CFG.version, saved: new Date().toISOString(), data, prefs: {theme, font: fp, dys}}, null, 2)], {type: "application/json;charset=utf-8"}));
+}
+function importBackup(f){
+  if (!f) return;
+  if (f.size > 2e6) return say("That file is too large to be a backup.");
+  const r = new FileReader(); r.onerror = () => say("That file could not be read.");
+  r.onload = () => {
+    try {
+      const d = JSON.parse(r.result);
+      if (!d || d.app !== CFG.pfx || typeof d.data !== "object") throw 0;
+      if (d.version > CFG.version) return say("That backup is from a newer version of this app.");
+      if (started() && !confirm("Replace what is on this device with the backup?")) return say("Import cancelled. Nothing changed.");   // DATA-3
+      data = {}; FIELDS.forEach(fl => { if (typeof d.data[fl.k] === "string") data[fl.k] = d.data[fl.k].slice(0, 5000) });                // only known keys, capped
+      /* DATA-5: restore references/sources as validated records, never raw HTML. */
+      try { const list = JSON.parse(d.data.references || "[]"); if (Array.isArray(list)) data.references = JSON.stringify(list.map(cleanRef).filter(Boolean).slice(0, 100)) } catch (e) {}
+      try { const list = JSON.parse(d.data.source_json || "[]"); if (Array.isArray(list)) data.source_json = JSON.stringify(list.map(cleanSource).filter(Boolean).slice(0, 50)) } catch (e) {}
+      persist(); drawPanel(); say("Backup imported.");
+    } catch (e) { say("That does not look like a backup from this app.") }
+  };
+  r.readAsText(f);
+}
+
+/* =============================================================================
+   9. MODAL (A11Y-8): focus in, Tab trapped, background inert, Esc, restore focus
+   ============================================================================= */
+let opener = null; const BG = ["#a11y", "header", "main"];
+const mEls = () => qa($("mdl"), "button").filter(b => !b.disabled);
+function openM(){
+  const n = started(); opener = document.activeElement;
+  $("mc").textContent = n ? "Your work is ready to export. Choose a format:" : "Fill in part of the form first, then come back to export.";
+  qa($("mo"), "button").forEach(b => b.disabled = !n); $("bks").disabled = !n;                       // EXP-3
+  $("mdl").hidden = false; BG.forEach(q => document.querySelector(q).inert = true);
+  (mEls()[0] || $("xcl")).focus();
+}
+function closeM(){ $("mdl").hidden = true; BG.forEach(q => document.querySelector(q).inert = false); if (opener && opener.focus) opener.focus() }
+
+/* =============================================================================
+   10. BOOT
+   ============================================================================= */
+function boot(){
+  try {
+    const s = JSON.parse(load("Data") || "null");
+    if (s && s.data && s.v <= CFG.version){
+      FIELDS.forEach(f => { if (typeof s.data[f.k] === "string") data[f.k] = s.data[f.k] });
+      /* DATA-5: references and loaded source files are part of saved data. */
+      try { const list = JSON.parse(s.data.references || "[]"); if (Array.isArray(list)) data.references = JSON.stringify(list.map(cleanRef).filter(Boolean).slice(0, 100)) } catch (e) {}
+      try { const list = JSON.parse(s.data.source_json || "[]"); if (Array.isArray(list)) data.source_json = JSON.stringify(list.map(cleanSource).filter(Boolean).slice(0, 50)) } catch (e) {}
+    }
+  } catch (e) {}
+  document.title = CFG.title; $("kick").textContent = CFG.kicker; $("ttl").textContent = CFG.title; $("sub").textContent = CFG.sub;
+  /* accessibility */
+  THEMES.forEach(t => $("th-" + t).onclick = () => setTheme(t));
+  $("fm").onclick = () => setFont(-1); $("fp").onclick = () => setFont(1); $("dys").onclick = () => setDys(!dys);
+  /* read aloud */
+  $("rd").onclick = () => speak(readText());
+  $("ps").onclick = () => { if (!hasTTS) return; if (speechSynthesis.paused){ speechSynthesis.resume(); $("pst").textContent = "Pause" } else if (speechSynthesis.speaking){ speechSynthesis.pause(); $("pst").textContent = "Resume" } };
+  $("st").onclick = stopTTS;
+  $("sp").onchange = () => { spd = +$("sp").value };
+  addEventListener("pagehide", () => { flushSave(); stopTTS(); stopMic(); });
+  addEventListener("beforeunload", flushSave);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushSave(); });
+  setInterval(() => { if (dirty) flushSave(); }, 15000);
+  /* dictation notice (VOICE-2) */
+  $("dh").textContent = SR ? "Tip: tap Dictate under any box and speak. Your browser's speech service may send the audio away, so do not say personal details." : "Dictation is not supported in this browser. On a phone, use the microphone key on your keyboard.";
+  /* export dialog */
+  $("mo").innerHTML = EXPORTS.map(x => `<button type="button" class="alt opt" id="x-${x.id}">${ic(x.ic, x.fb)}<span>${esc(x.label)}<small>${esc(x.desc)}</small></span></button>`).join("");
+  EXPORTS.forEach(x => $("x-" + x.id).onclick = () => { closeM(); runExport(x) });
+  $("xopen").onclick = openM; $("xcl").onclick = closeM; $("xcp").onclick = copyText; $("xpr").onclick = () => window.print();
+  $("refopen").onclick = () => openReferenceLibrary($("refopen"));
+  $("bks").onclick = () => { closeM(); backup() };
+  $("bki").onclick = () => $("bkf").click();
+  $("bkf").onchange = function(){ closeM(); importBackup(this.files[0]); this.value = "" };
+  $("mdl").onclick = e => { if (e.target === $("mdl")) closeM() };
+  $("mdl").onkeydown = e => {
+    if (e.key === "Escape"){ e.preventDefault(); closeM(); return }
+    if (e.key !== "Tab") return;
+    const f = mEls(); if (!f.length) return; const i = f.indexOf(document.activeElement);
+    if (e.shiftKey && i <= 0){ e.preventDefault(); f[f.length - 1].focus() } else if (!e.shiftKey && i === f.length - 1){ e.preventDefault(); f[0].focus() }
+  };
+  $("clr").onclick = () => { if (!confirm("Clear everything you have written? This cannot be undone.")) return; data = {}; persist(); openTab(0); say("Everything cleared") };   // DATA-3
+  /* first paint: stored theme, else the OS preference (A11Y-2) */
+  setTheme(theme || (matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "day" : "night"));
+  applyFont(); setDys(dys); drawTabs(); drawPanel();
+  saveStatus("saved", started() ? "Previous work restored · auto-save on" : "Auto-save on · saved on this device");
+  initUpdateChecks();
+  /* hosted-page downloads capability (optional; falls back to <a download>) */
+  if (window.claude && claude.use) claude.use("downloads").then(d => { if (d) dl = d }, () => {});
+}
+boot();
+</script>
+</body>
+</html>

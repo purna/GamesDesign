@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>360° Evidence Classifier · Unit 15 Starter 2</title><link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"><style>:root{color-scheme:dark;--bg:#0a0a12;--s1:#111118;--s2:#141422;--s3:#1e1e30;--tx:#e8e0f0;--mu:#a098b0;--ol:#302840;--pk:#ff2d78;--cy:#00ffcc;--yl:#ffe04a;--er:#ff4444;--gp:0 0 16px color-mix(in srgb,var(--pk) 40%,transparent);--gc:0 0 16px color-mix(in srgb,var(--cy) 35%,transparent)}
+*,*::before,*::after{box-sizing:border-box}html,body{margin:0;overflow-x:clip}
+body{background:var(--bg) repeating-linear-gradient(to bottom,transparent 0 3px,color-mix(in srgb,var(--tx) 3%,transparent) 3px 4px);color:var(--tx);font:1rem/1.6 Inter,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:1.25rem;display:grid;gap:1.5rem}.wrap *{min-width:0}
+:focus-visible{outline:2px solid var(--pk);outline-offset:2px}
+.nav{display:flex;flex-wrap:wrap;gap:.25rem 1.25rem;align-items:center;border-bottom:1px solid var(--ol);padding-bottom:.75rem;font:700 .75rem 'Space Mono',monospace;text-transform:uppercase;letter-spacing:.08em}
+.nav a{color:var(--cy);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}.nav a.on{color:var(--pk);text-shadow:0 0 8px currentColor}.nav .hub{margin-right:auto;color:var(--mu)}
+.k{font:700 .75rem 'Space Mono',monospace;text-transform:uppercase;letter-spacing:.1em;color:var(--cy);text-shadow:0 0 8px currentColor}
+h1,h2,h3{font-family:Sora,sans-serif;margin:0}h1{font-size:clamp(1.7rem,1.3rem+1.6vw,2.5rem);font-weight:800;letter-spacing:-.025em;line-height:1.1;margin:.3rem 0 .5rem}h2{font-size:1.25rem}h3{font-size:1.05rem}
+p{margin:0;max-width:68ch}.mu{color:var(--mu)}.lab{font:.75rem 'Space Mono',monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--mu)}
+.pan{background:var(--s2);border:1px solid color-mix(in srgb,var(--pk) 30%,transparent);box-shadow:inset 0 0 12px color-mix(in srgb,var(--pk) 10%,transparent);border-radius:4px;padding:1.25rem;display:grid;gap:.9rem;align-content:start}
+.pan.cy{border-color:color-mix(in srgb,var(--cy) 32%,transparent);box-shadow:inset 0 0 12px color-mix(in srgb,var(--cy) 10%,transparent)}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:1rem;align-items:start}
+.btn{min-height:44px;padding:.5rem 1rem;background:var(--s2);color:var(--pk);border:1px solid var(--pk);border-radius:2px;font:700 .75rem 'Space Mono',monospace;text-transform:uppercase;letter-spacing:.08em;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;transition:box-shadow .2s,background .2s}
+.btn:hover{box-shadow:var(--gp);background:color-mix(in srgb,var(--pk) 14%,var(--s2))}.btn.c{color:var(--cy);border-color:var(--cy)}.btn.c:hover{box-shadow:var(--gc);background:color-mix(in srgb,var(--cy) 13%,var(--s2))}
+.badge{display:inline-flex;padding:.25rem .6rem;border:1px solid var(--cy);color:var(--cy);border-radius:2px;font:700 .75rem 'Space Mono',monospace;text-transform:uppercase;letter-spacing:.08em;white-space:nowrap}.badge.p{border-color:var(--pk);color:var(--pk)}.badge.y{border-color:var(--yl);color:var(--yl)}
+.chip{min-height:48px;background:var(--s1);border:1px solid var(--ol);border-radius:2px;color:var(--mu);cursor:pointer;transition:all .15s}
+.chip:hover{border-color:var(--cy);color:var(--tx)}.chip.on{background:color-mix(in srgb,var(--cy) 22%,var(--s2));border-color:var(--cy);color:var(--cy)}
+.chip{padding:.6rem .8rem;text-align:left;font:.9rem Inter,sans-serif}
+.chips{display:grid;gap:.5rem}
+.bar{height:10px;background:var(--s3);border:1px solid var(--ol);border-radius:2px;position:relative;overflow:hidden}.bar i{display:block;height:100%;background:var(--cy);transition:width .45s cubic-bezier(.16,1,.3,1)}
+.fb{border-left:3px solid var(--cy);background:var(--s1);padding:.75rem 1rem;border-radius:2px}.fb.bad{border-color:var(--er)}.fb.y{border-color:var(--yl)}
+.zone{border:1px dashed #5a5068;border-radius:4px;background:var(--s2);padding:.9rem;min-height:150px;display:grid;gap:.5rem;align-content:start;transition:all .2s;cursor:pointer}.zone.over{border:1px solid var(--cy);background:color-mix(in srgb,var(--cy) 13%,var(--s2));box-shadow:var(--gc)}
+.zone .hint{color:var(--mu);font-size:.72rem;line-height:1.4}
+.card{background:var(--s3);border:1px solid #5a5068;border-radius:2px;padding:.8rem 1rem;cursor:grab;font-size:.95rem}.card:hover{border-color:var(--pk);box-shadow:var(--gp)}.card.sel{border-color:var(--cy);box-shadow:var(--gc)}.card.ok{cursor:default;background:var(--s1);border-color:color-mix(in srgb,var(--cy) 32%,transparent);font-size:.85rem}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+table.mtx{width:100%;border-collapse:collapse;font-size:.8rem}
+.mtx th,.mtx td{border:1px solid var(--ol);padding:.4rem .5rem;text-align:left;vertical-align:top}
+.mtx th{background:var(--s3);font:700 .65rem 'Space Mono',monospace;text-transform:uppercase;letter-spacing:.05em;color:var(--yl)}
+.combo{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+.combo b{color:var(--yl)}
+.foot{border-top:1px solid var(--ol);padding:1rem 0 2rem}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style></head><body><div class="wrap"><nav class="nav" aria-label="Starter navigation"><a class="hub" href="esports_unit15_skills_audit_webapp.html">← Skills Audit hub</a><a class="A1" href="unit15-starter-1-scale-calibration.html">01 // Scales</a><a class="on" href="unit15-starter-2-360-classifier.html">02 // 360°</a><a class="A3" href="unit15-starter-3-barrier-breaker.html">03 // Barrier Breaker</a></nav>
+<header><span class="k">Unit 15 · Learning Aim A · Part 2 // 5-min starter</span><h1>360° Evidence Classifier</h1><p class="mu">Numbers tell you <b style="color:var(--cy)">WHAT</b> your skill level is. Qualitative evidence tells you <b style="color:var(--pk)">HOW</b> and <b style="color:var(--pk)">WHY</b>. Eight pieces of feedback have landed on your desk — sort each one into its collection method, or tap a snippet then tap a bucket. Build a streak for bonus XP!</p></header>
+<div class="pan cy row"><span class="badge" id="rank">Rank: Intern</span><div style="flex:1;min-width:140px"><div class="bar"><i id="pb" style="width:0"></i></div></div><span class="badge p" id="st">Streak 0</span><span class="badge y" id="xp">0 XP</span></div>
+<div class="g2" style="grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))"><section class="pan" aria-labelledby="h-t"><h2 id="h-t">📥 Evidence inbox</h2><p class="mu">Drag each snippet to a bucket, or tap it then tap a bucket.</p><div id="tray" class="chips"></div></section><section class="pan cy" aria-labelledby="h-b"><h2 id="h-b">🗂 Collection buckets</h2><div id="zones" class="g2" style="grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))"></div></section></div>
+<div id="msg" class="fb" aria-live="polite">Pick a snippet to begin.</div><div id="sum"></div>
+<footer class="foot row"><button class="btn c" onclick="init()">↻ Shuffle &amp; restart</button><a class="btn" href="unit15-starter-3-barrier-breaker.html">Starter 3 · Barrier Breaker →</a></footer>
+</div><script>const B={o:{n:`👁 Spectator Mode · Direct Observation`,h:`Someone watched you live, in the moment. Best for: testing performance under live pressure.`},q:{n:`📋 Intel Logs · Structured Questionnaire`,h:`Pre-set questions on a form — closed for facts, open for detail. Best for: targeted intelligence.`},f:{n:`🧑‍🤝‍🧑 Squad Review · 360° Appraisal`,h:`Supervisors, peers AND subordinates combined. Best for: your impact on the whole team.`},s:{n:`🪞 Mirror Match · Self-Reflection`,h:`You judging your own skills. Best for: spotting internal barriers — but check it against others!`}};
+const C=[
+{id:1,t:`Observer checklist, logged live: “raised voice at the team captain at 14:20, then apologised.”`,b:`o`,w:`Behaviour recorded as it happened — Spectator Mode: direct observation.`,u:`Composure, and how fast someone recovers after a slip.`},
+{id:2,t:`Supervisor noted the student lost track of the match timer during Game 2, so the restart ran 12 minutes late.`,b:`o`,w:`Watched live in the moment — direct observation.`,u:`Time-awareness under pressure, which a 1–5 score hides.`},
+{id:3,t:`Form Q4 (open-ended): “Describe how you fixed the hardware fault. What did you try first?”`,b:`q`,w:`A pre-written open question on a form — Intel Logs: structured questionnaire.`,u:`Detailed reasoning in the respondent’s own words.`},
+{id:4,t:`Form Q1 (closed-ended): “Did the event start on time? [Yes / No]”`,b:`q`,w:`A fixed-choice question yielding basic facts — structured questionnaire.`,u:`Quick facts, but no context — pair it with open questions.`},
+{id:5,t:`Appraisal report combining ratings from your tutor, two crewmates and a junior volunteer on your teamwork.`,b:`f`,w:`Above, beside and below all contribute — Squad Review: 360° appraisal.`,u:`How other people experience you, reducing personal bias.`},
+{id:6,t:`Stage manager, two peers and a runner all fed back on Sam’s leadership: “clear, but rushes when stressed.”`,b:`f`,w:`Many perspectives gathered together — 360° appraisal.`,u:`Patterns that only appear across several viewpoints.`},
+{id:7,t:`“Looking back at my log, I freeze when the stream drops. I need more OBS practice.”`,b:`s`,w:`Reflection on your own skills against a benchmark — Mirror Match: self-analysis.`,u:`Self-awareness — but it should be cross-checked against others.`},
+{id:8,t:`“Honestly? I avoided the mic all event. Public speaking is my weakest stat and I dread the announcements.”`,b:`s`,w:`Brutal honesty about your own performance — the hardest boss: self-analysis.`,u:`Internal barriers that observation might miss.`}];
+let P,sel,xp,st,best;const $=id=>document.getElementById(id);
+function init(){P={};sel=null;xp=0;st=0;best=0;$(`sum`).innerHTML=``;$(`msg`).className=`fb`;$(`msg`).textContent=`Pick a snippet to begin.`;C.sort(()=>Math.random()-.5);draw()}
+function pick(id){sel=sel==id?null:id;draw()}
+function drop(b){if(sel!=null)tryIt(sel,b)}
+function tryIt(id,b){const c=C.find(x=>x.id==id),m=$(`msg`);if(P[id])return;
+if(c.b==b){P[id]=b;st++;best=Math.max(best,st);xp+=10+(st>2?5:0);sel=null;m.className=`fb`;m.textContent=`✔ ${c.w} Bonus insight: ${c.u}`}
+else{st=0;m.className=`fb bad shake`;m.textContent=`✘ That isn’t ${B[b].n}. Hint: ${B[c.b].h}`}draw()}
+function draw(){const n=Object.keys(P).length;
+$(`tray`).innerHTML=C.filter(c=>!P[c.id]).map(c=>`<div class="card ${sel==c.id?`sel`:``}" draggable="true" tabindex="0" role="button" ondragstart="event.dataTransfer.setData('text/plain',${c.id});sel=${c.id}" onclick="pick(${c.id})" onkeydown="if(event.key=='Enter')pick(${c.id})">${c.t}</div>`).join(``)||`<p class="mu">Inbox cleared!</p>`;
+$(`zones`).innerHTML=Object.keys(B).map(k=>`<div class="zone" tabindex="0" role="button" aria-label="${B[k].n} bucket" onclick="drop('${k}')" onkeydown="if(event.key=='Enter')drop('${k}')" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="event.preventDefault();this.classList.remove('over');tryIt(+event.dataTransfer.getData('text/plain'),'${k}')"><b style="color:var(--cy)">${B[k].n}</b><span class="hint">${B[k].h}</span>${C.filter(c=>P[c.id]==k).map(c=>`<div class="card ok">${c.t}</div>`).join(``)}</div>`).join(``);
+$(`xp`).textContent=xp+` XP`;$(`st`).textContent=`Streak `+st;$(`pb`).style.width=n/C.length*100+`%`;$(`rank`).textContent=`Rank: `+(n<2?`Intern`:n<4?`Evidence Analyst`:n<6?`Lead Appraiser`:`360° Master`);
+if(n==C.length)$(`sum`).innerHTML=`<div class="pan cy"><h2>🏆 All evidence sorted · ${xp} XP · best streak ${best}</h2>
+<p><b>The Ultimate Combo:</b> don’t rely on one move. Stack all four methods for a 100% comprehensive view of your skills.</p>
+<div class="combo"><span class="badge p">1 Self-assessment questionnaire · baseline</span>→<span class="badge">2 Peer appraisals · squad feedback</span>→<span class="badge y">3 Live event observation · test in reality</span>→<span class="badge">100% comprehensive view</span></div>
+<h3>Methods matrix</h3><table class="mtx"><tr><th>Method</th><th>Perspective</th><th>Depth</th><th>Best used for</th></tr><tr><td>Direct observation</td><td>External</td><td>Real-time actions</td><td>Testing performance under live pressure</td></tr><tr><td>Structured questionnaire</td><td>Internal / external</td><td>High (via open-ended)</td><td>Gathering targeted, detailed intelligence</td></tr><tr><td>360° appraisal</td><td>External (holistic)</td><td>Medium-high</td><td>Understanding your impact on the whole team</td></tr><tr><td>Self-reflection</td><td>Internal</td><td>Deeply personal</td><td>Identifying internal barriers and growth paths</td></tr></table>
+${C.map(c=>`<div class="fb y"><b>${B[c.b].n.split(` · `)[1]}:</b> ${c.u}</div>`).join(``)}
+<p class="mu">Next step: compare these findings with your Part 1 scores. Where they disagree is where triangulation earns its XP.</p></div>`}
+init();
+</script></body></html>
