@@ -29,15 +29,38 @@ p{margin:0;max-width:68ch}.mu{color:var(--mu)}.lab{font:.75rem 'Space Mono',mono
 .steps{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center}
 .step{display:inline-flex;align-items:center;gap:.4rem;padding:.35rem .6rem;border:1px solid var(--ol);border-radius:2px;background:var(--s1);font:700 .68rem 'Space Mono',monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--mu)}
 .step b{color:var(--cy)}
+.step.now{border-color:var(--pk);color:var(--tx);box-shadow:var(--gp)}.step.now b{color:var(--pk)}
 .foot{border-top:1px solid var(--ol);padding:1rem 0 2rem}
-textarea{width:100%;background:var(--s1);color:var(--tx);border:1px solid var(--ol);border-bottom:2px solid var(--pk);border-radius:2px;padding:.7rem;font:inherit;resize:vertical}
+textarea,.inp{width:100%;background:var(--s1);color:var(--tx);border:1px solid var(--ol);border-bottom:2px solid var(--pk);border-radius:2px;padding:.7rem;font:inherit;resize:vertical}
+.inp{resize:none;min-height:48px}
+.sw-prev{border:1px dashed #5a5068;border-radius:4px;background:var(--s1);padding:.9rem;display:grid;gap:.5rem}
+.sw-scale{display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem;pointer-events:none}
+.sw-cell{min-height:40px;border:1px solid var(--ol);border-radius:2px;background:var(--s3);display:flex;align-items:center;justify-content:center;font:700 .9rem 'Space Mono',monospace;color:var(--mu)}
+.sw-lab{display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem;font:.62rem 'Space Mono',monospace;text-transform:uppercase;letter-spacing:.03em;color:var(--mu);text-align:center}
+.deck{display:grid;gap:.5rem}.deck>div{display:flex;gap:.6rem;align-items:flex-start;background:var(--s1);border:1px solid var(--ol);border-radius:2px;padding:.6rem .8rem;font-size:.92rem}
+.deck .rm{margin-left:auto;flex:0 0 auto;min-height:32px;min-width:32px;padding:.15rem .5rem}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style></head><body><div class="wrap"><nav class="nav" aria-label="Starter navigation"><a class="hub" href="esports_unit15_skills_audit_webapp.html">← Skills Audit hub</a><a class="A1" href="unit15-starter-1-scale-calibration.html">01 // Scales</a><a class="A2" href="unit15-starter-2-360-classifier.html">02 // 360°</a><a class="on" href="unit15-starter-3-barrier-breaker.html">03 // Barrier Breaker</a></nav>
 <header><span class="k">Unit 15 · Learning Aim A · Part 3 // 5-min starter</span><h1>Barrier Breaker Planner</h1><p class="mu">Roll a skill deficit, measure the gap like a pro (Target − Current = Barrier), spend cheat codes on a time-bound plan, then back your judgement with triangulated evidence. Watch the BTEC grade gauge climb from Pass to Distinction.</p>
-<div class="steps" aria-label="How to play"><span class="step"><b>1</b> Roll deficit</span><span class="step"><b>2</b> Measure gap</span><span class="step"><b>3</b> Name barrier</span><span class="step"><b>4</b> Pick cheat codes</span><span class="step"><b>5</b> Evidence</span></div></header>
+<div class="steps" aria-label="How to play"><span class="step"><b>1</b> Roll deficit</span><span class="step"><b>2</b> Measure gap</span><span class="step"><b>3</b> Name barrier</span><span class="step"><b>4</b> Pick cheat codes</span><span class="step"><b>5</b> Evidence</span><span class="step now"><b>6</b> Build scanners</span></div></header>
 <div class="pan cy"><div class="row"><span class="lab">BTEC grade gauge</span><span class="badge y" id="gr">Roll a deficit</span></div><div class="bar" style="height:18px"><i id="gf" style="width:0"></i><span class="tick" style="left:38%"></span><span class="tick" style="left:77%"></span></div><div class="row lab"><span>Pass (P2 · audit)</span><span>Merit (M1 · gap analysis)</span><span>Distinction (D1 · triangulated judgement)</span></div></div>
 <div class="row"><button class="btn c" onclick="roll()">🎲 Roll a skill deficit</button><span class="mu" id="pts"></span></div>
 <div id="app"></div>
+<section class="pan" aria-labelledby="h-sw" style="margin-top:1.5rem"><div class="row"><h2 id="h-sw">🔧 Bonus challenge · Build your own scanners</h2><span class="badge y" id="swxp">0 XP</span></div><p class="mu">Your next mission from the deck: <b>design a quantitative Likert scale measuring your key event-organiser skills</b>. Write one Likert statement and one semantic differential, quality-check them, then copy your scanner deck into the Skills Audit webapp for Task 3.</p>
+<div class="g2">
+<section class="pan cy"><h3>Tool 1 · Likert scanner (agreement)</h3>
+<label class="lab" for="swL">Write a statement the player can agree or disagree with</label>
+<input class="inp" id="swL" type="text" placeholder="e.g. I can keep a tournament run-sheet up to date under pressure." oninput="swPrevL()">
+<div class="sw-prev" aria-live="polite"><span class="lab">Live preview</span><p id="swLp" style="min-height:1.2em">Your statement appears here…</p><div class="sw-scale"><div class="sw-cell">1</div><div class="sw-cell">2</div><div class="sw-cell">3</div><div class="sw-cell">4</div><div class="sw-cell">5</div></div><div class="sw-lab"><span>Strongly disagree</span><span>Disagree</span><span>Neither</span><span>Agree</span><span>Strongly agree</span></div></div>
+<button class="btn c" onclick="swAdd('L')">+ Add Likert scanner</button><div id="swLf" aria-live="polite"></div></section>
+<section class="pan"><h3>Tool 2 · Semantic scanner (attitude)</h3>
+<div class="row" style="align-items:flex-start;justify-content:flex-start"><div style="flex:1;min-width:130px"><label class="lab" for="swSa">Adjective at 1</label><input class="inp" id="swSa" type="text" placeholder="e.g. Calm" oninput="swPrevS()"></div><div style="flex:1;min-width:130px"><label class="lab" for="swSb">Adjective at 5</label><input class="inp" id="swSb" type="text" placeholder="e.g. Anxious" oninput="swPrevS()"></div></div>
+<div class="row" style="justify-content:flex-start"><span class="lab">Proven pairs — tap to fill:</span><span id="swsug" class="row" style="gap:.25rem;justify-content:flex-start"></span></div>
+<div class="sw-prev" aria-live="polite"><span class="lab">Live preview</span><div class="row" style="justify-content:space-between"><b id="swSl" style="color:var(--cy)">1 · ?</b><b id="swSr" style="color:var(--cy)">5 · ?</b></div><div class="sw-scale"><div class="sw-cell">1</div><div class="sw-cell">2</div><div class="sw-cell">3</div><div class="sw-cell">4</div><div class="sw-cell">5</div></div><p class="mu" id="swSp">Adjectives appear at each end. Which end is the positive pole?</p></div>
+<button class="btn" onclick="swAdd('S')">+ Add semantic scanner</button><div id="swSf" aria-live="polite"></div></section>
+</div>
+<section class="pan cy"><h3>My scanner deck <span class="badge" id="swcount">0 scanners</span></h3><div class="deck" id="swdeck"></div><div class="row"><button class="btn c" onclick="swCopy()">⎘ Copy scanner deck</button><span class="mu" id="swcm"></span></div><p class="mu">Paste your deck into Part 1 of the Skills Audit webapp, then answer each scanner honestly — that is your Stage 2 baseline.</p></section>
+</section>
 <footer class="foot row"><a class="btn c" href="unit15-starter-2-360-classifier.html">← Starter 2</a><a class="btn" href="esports_unit15_skills_audit_webapp.html">Back to Skills Audit hub</a></footer>
 </div><script>const E=[[`Triangulated: my Likert score + peer appraisal + live observation all point to the same gap`,2],[`Only my own Likert score — one source means blind spots`,1],[`A gut feeling`,0]];
 const TY={h:{i:`⚡ Certification`,c:`h`,d:`closes hard-skill gaps with industry credentials`},s:{i:`🛡 Mentorship`,c:`s`,d:`develops soft skills through coaching and feedback`},a:{i:`★ Live simulation`,c:`a`,d:`stress-tests adaptive skills under pressure`},x:null};
@@ -77,4 +100,41 @@ ${done?`<textarea id="out" rows="9" readonly>My greatest skill deficit is: ${d.t
 <details><summary>🎮 Game Over vs High Score writing</summary><div style="padding-top:.6rem;display:grid;gap:.6rem"><div class="fb bad"><b>✘ Game Over (Pass-level writing):</b> “I need to get better at communication because I rated myself a 2.”<br><span class="mu">Too basic — one data source, no barrier, no plan.</span></div><div class="fb"><b>✔ High Score (Distinction-level writing):</b> “My Likert scale showed overconfidence, but peer appraisals highlighted a breakdown in my team communication during the live event. To support my career progression as an Event Manager, I must complete leadership communication drills prior to Q3.”<br><span class="mu">Triangulated data + identified barrier + targeted, time-bound plan.</span></div></div></details></section></div>`}
 async function cp(){try{await navigator.clipboard.writeText($(`out`).value);$(`cm`).textContent=`Copied!`}catch(x){$(`out`).select();$(`cm`).textContent=`Press Ctrl+C to copy`}}
 $(`app`).innerHTML=`<div class="fb">Hit <b>Roll a skill deficit</b> to start.</div>`;
+
+/* ===== Scanner workshop: build your own Likert + semantic scales ===== */
+const SUGG=[[`Calm`,`Anxious`],[`Efficient`,`Inefficient`],[`Clear`,`Confusing`],[`Controlled`,`Chaotic`],[`Decisive`,`Indecisive`],[`Competent`,`Incompetent`],[`Effective`,`Ineffective`],[`Reactive`,`Proactive`]];
+const POS=new Set([`calm`,`clear`,`controlled`,`competent`,`efficient`,`decisive`,`effective`,`proactive`,`confident`,`organised`,`supportive`,`professional`]);
+const NEG=new Set([`anxious`,`confusing`,`chaotic`,`incompetent`,`inefficient`,`indecisive`,`ineffective`,`reactive`,`nervous`,`disorganised`]);
+let DECK=[],SWXP=0;
+try{const s=JSON.parse(localStorage.getItem(`u15s3deck`)||`null`);if(Array.isArray(s))DECK=s.slice(0,12)}catch(x){}
+function swSave(){try{localStorage.setItem(`u15s3deck`,JSON.stringify(DECK))}catch(x){}}
+function tip(el,msg,ok){el.innerHTML=msg?`<div class="fb ${ok?``:`y`}">${msg}</div>`:``}
+function swPrevL(){const v=$(`swL`).value.trim();$(`swLp`).textContent=v||`Your statement appears here…`}
+function swPrevS(){const a=$(`swSa`).value.trim(),b=$(`swSb`).value.trim();$(`swSl`).textContent=`1 · ${a||`?`}`;$(`swSr`).textContent=`5 · ${b||`?`}`;
+ $(`swSp`).textContent=a&&b?`Check the poles: is the positive adjective at the end you expected? ${POS.has(a.toLowerCase())&&POS.has(b.toLowerCase())?`— careful, both of these read as positive!`:``}`:`Adjectives appear at each end. Which end is the positive pole?`}
+function swCheckL(){const v=$(`swL`).value.trim();const w=v.split(/\s+/).filter(Boolean).length;const out=[];
+ if(!v)return{err:`Write a statement first.`};
+ if(/\b(and|or|also|plus|both)\b/i.test(v)&&w>6)out.push(`⚠ Double-barrelled: it contains “and/or/also”. Test ONE skill per statement (TASO guidance).`);
+ if(!/^\s*i\b|^\s*my\b/i.test(v))out.push(`◐ Tip: write in first person (“I can…”), so responses measure agreement, not somebody else.`);
+ if(w<4)out.push(`◐ A bit thin — add the situational detail (e.g. “…under live broadcast pressure”).`);
+ return {tips:out}}
+function swCheckS(){const a=$(`swSa`).value.trim(),b=$(`swSb`).value.trim();
+ if(!a||!b)return{err:`Fill both adjectives first.`};
+ if(a.toLowerCase()==b.toLowerCase())return{err:`✘ Those are the same word — bipolar adjectives must be true opposites.`};
+ const txt=[];if(POS.has(a.toLowerCase())&&POS.has(b.toLowerCase()))txt.push(`⚠ Both adjectives read as positive — you need a positive and its negative opposite.`);
+ if(NEG.has(a.toLowerCase())&&NEG.has(b.toLowerCase()))txt.push(`⚠ Both adjectives read as negative — you need opposite poles.`);
+ return {tips:txt}}
+function swAdd(t){const f=t==`L`?$(`swLf`):$(`swSf`);let item,q;
+ if(t==`L`){const c=swCheckL();if(c.err){tip(f,c.err,false);return}
+  q={t:`L`,s:$(`swL`).value.trim()};tip(f,c.tips&&c.tips.length?c.tips.join(`<br>`):`✔ Added — clean single-skill Likert statement.`,true);swL.value=``;swPrevL()}
+ else{const c=swCheckS();if(c.err){tip(f,c.err,false);return}
+  q={t:`S`,a:$(`swSa`).value.trim(),b:$(`swSb`).value.trim()};tip(f,c.tips&&c.tips.length?c.tips.join(`<br>`):`✔ Added — clean bipolar pair.`,true);$(`swSa`).value=``;$(`swSb`).value=``;swPrevS()}
+ DECK.push(q);SWXP+=15;swSave();swDeck();$(`swxp`).textContent=SWXP+` XP`}
+function swDeck(){$(`swcount`).textContent=DECK.length+(DECK.length==1?` scanner`:` scanners`);
+ $(`swdeck`).innerHTML=DECK.map((q,i)=>`<div><span class="tag ${q.t==`L`?`h`:`s`}">${q.t==`L`?`Likert`:`Semantic`}</span><span>${q.t==`L`?`“${q.s}” <span class="mu">· 1 Strongly disagree → 5 Strongly agree</span>`:`${q.a} 1 — 5 ${q.b} <span class="mu">· bipolar adjectives</span>`}</span><button class="rm btn" aria-label="Remove scanner ${i+1}" onclick="swDel(${i})">✕</button></div>`).join(``)||(DECK.length?``:`<p class="mu">No scanners yet — build at least one of each to complete the challenge.</p>`)}
+function swDel(i){DECK.splice(i,1);swSave();swDeck()}
+async function swCopy(){const txt=`MY SCANNER DECK\n`+DECK.map(q=>q.t==`L`?`LIKERT: “${q.s}” (1 Strongly disagree · 2 Disagree · 3 Neither · 4 Agree · 5 Strongly agree)`:`SEMANTIC: ${q.a} (1) — (5) ${q.b}`).join(`\n`);
+ try{await navigator.clipboard.writeText(txt);$(`swcm`).textContent=`Copied! Paste into Part 1 of the audit webapp.`}catch(x){$(`swcm`).textContent=`Copy blocked — select and copy manually.`}}
+$(`swsug`).innerHTML=SUGG.map((p,i)=>`<button class="badge" style="cursor:pointer;min-height:32px" onclick="$('swSa').value='${p[0]}';$('swSb').value='${p[1]}';swPrevS()">${p[0]} ↔ ${p[1]}</button>`).join(``);
+swDeck();swPrevS();
 </script></body></html>
