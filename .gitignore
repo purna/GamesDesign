@@ -3,3 +3,4 @@
 
 # Firebase tooling caches and logs (the Firebase config files themselves are kept)
 WEX/.firebase/
+.DS_Store
